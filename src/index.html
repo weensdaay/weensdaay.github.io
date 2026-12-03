@@ -59,6 +59,7 @@
       <a href="#life">Путешествия</a>
       <a href="#music">Музыка</a>
       <a href="#projects">Проекты</a>
+      <a href="#support">Поддержать</a>
       <a class="header-contact" href="{{contact-mailto}}" aria-label="Реклама и сотрудничество"><span class="nav-full">Реклама и сотрудничество</span><span class="nav-short">Сотрудничество</span></a>
     </nav>
     <nav class="language-switch" aria-label="Язык сайта"><a href="/?lang=ru" lang="ru" data-lang="ru" aria-label="Русский">RU</a><a href="/en/?lang=en" lang="en" data-lang="en" aria-label="English">EN</a></nav>
@@ -160,14 +161,16 @@
               <input type="radio" class="sr-only" name="fund-chain" id="chain-tron"><label for="chain-tron">TRON <b>TRC20</b></label>
               {{fund-wallets}}
             </fieldset>
-            <details class="thanks-note">
-              <summary>Получить кружок в Telegram <span aria-hidden="true">＋</span></summary>
+          </details>
+          <details class="thanks-note" id="thanks">
+              <summary><span class="thanks-symbol"><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg></span><span class="thanks-label"><strong>Получить кружок в Telegram</strong><small>Личное спасибо за донат</small></span><span class="thanks-chevron" aria-hidden="true"></span></summary>
               <div class="thanks-basic"><p>Спасибо за донат! Напиши в письме свой @username, и я лично поблагодарю тебя в Telegram.</p><a href="{{thanks-mailto}}">Открыть письмо</a></div>
               <form id="thanks-form" method="post" hidden>
                 <p>Спасибо за донат! Оставь свой Telegram, и я напишу тебе лично или запишу кружок с благодарностью.</p>
                 <label>Твой Telegram<input name="telegram" placeholder="@username" required maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="@?[A-Za-z][A-Za-z0-9_]{4,31}"></label>
                 <label>Хеш перевода <small>по желанию</small><input name="tx" maxlength="66" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="thanks-network"></label>
-                <span id="thanks-network"></span>
+                <label>Сеть перевода<select name="thanksNetwork"><option value="BEP20">BNB Smart Chain · BEP20</option><option value="TRC20">TRON · TRC20</option></select></label>
+                <span id="thanks-network" class="sr-only"></span>
                 <p class="thanks-privacy" data-direct-only hidden>Контакт увижу только я. Он хранится до 30 дней. Можно поддержать поездку и без сообщения.</p>
                 <button type="submit" data-direct-only hidden>Оставить контакт</button>
                 <div class="thanks-mail">
@@ -177,7 +180,6 @@
                 </div>
                 <p role="status" aria-live="polite"></p>
               </form>
-            </details>
           </details>
         </section>
         <div class="contact-row" id="contact"><div><span class="eyebrow">ЕСТЬ ИДЕЯ?</span><p>Сотрудничество и реклама</p></div><a class="contact-email" href="{{contact-mailto}}"><span>{{contact-email}}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><button type="button" class="copy-email" data-copy-email="{{contact-email}}" aria-label="Скопировать почту для сотрудничества">Копировать</button></div>

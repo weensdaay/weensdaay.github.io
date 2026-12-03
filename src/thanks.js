@@ -5,12 +5,12 @@ if (form) {
   const en = document.documentElement.lang === 'en';
   const t = (ru, english) => en ? english : ru;
   const box = form.closest('.thanks-note');
-  const transfer = box.closest('.fund-transfer');
+  const transfer = box.closest('.travel-fund').querySelector('.fund-transfer');
   const status = form.querySelector('[role="status"]');
   const button = form.querySelector('button');
   const telegram = form.elements.telegram;
   const tx = form.elements.tx;
-  const network = () => transfer.querySelector('#chain-tron').checked ? 'TRC20' : 'BEP20';
+  const network = () => form.elements.thanksNetwork.value;
   const mail = form.querySelector('.thanks-mail');
   const draft = mail.querySelector('a');
   const address = new URL(draft.href).pathname;
@@ -25,7 +25,18 @@ if (form) {
     form.querySelector('#thanks-network').textContent = t('Выбранная сеть · ', 'Selected network · ') + network();
     tx.setCustomValidity('');
   };
-  transfer.querySelectorAll('[name="fund-chain"]').forEach(radio => radio.addEventListener('change', showNetwork));
+  const radios = [...transfer.querySelectorAll('[name="fund-chain"]')];
+  const followWallet = () => {
+    form.elements.thanksNetwork.value = radios.find(radio => radio.checked)?.id === 'chain-tron' ? 'TRC20' : 'BEP20';
+    showNetwork();
+  };
+  radios.forEach(radio => radio.addEventListener('change', followWallet));
+  form.elements.thanksNetwork.addEventListener('change', () => {
+    const selected = transfer.querySelector(network() === 'TRC20' ? '#chain-tron' : '#chain-bsc');
+    selected.checked = true;
+    showNetwork();
+  });
+  followWallet();
   form.addEventListener('input', updateDraft);
   tx.addEventListener('input', () => tx.setCustomValidity(''));
   showNetwork();
@@ -33,12 +44,12 @@ if (form) {
   form.hidden = false;
   let direct = false;
   async function checkAvailability() {
-    if (!settings.endpoint || !transfer.open || direct) return;
+    if (!settings.endpoint || !(transfer.open || box.open) || direct) return;
     try {
       const result = await fetch(new URL('/v1/thanks/status', settings.endpoint), {
         credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5000)
       });
-      if (result.ok && (await result.json()).accepting === true && !box.open) {
+      if (result.ok && (await result.json()).accepting === true) {
         direct = true;
         mail.hidden = true;
         form.querySelectorAll('[data-direct-only]').forEach(element => { element.hidden = false; });
@@ -46,6 +57,7 @@ if (form) {
     } catch { /* Payment details stay usable when the private inbox is unavailable. */ }
   }
   transfer.addEventListener('toggle', checkAvailability);
+  box.addEventListener('toggle', checkAvailability);
   checkAvailability();
   let lastData, requestID, pending = false;
   function validContact() {

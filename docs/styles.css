@@ -158,9 +158,9 @@ dialog{border:none;background:var(--paper);color:var(--ink);border-radius:10px;p
 .fund-copy h2{margin:6px 0 10px;font-size:clamp(1.85rem,4vw,3.6rem);line-height:1.02;letter-spacing:-.06em}
 .fund-copy h2 em{font-family:Georgia,serif;font-weight:400}
 .fund-copy p,.fund-network p{font-size:clamp(.79rem,1.2vw,.94rem);line-height:1.55;max-width:65ch;margin:0}
-.fund-transfer summary{display:flex;align-items:center;gap:10px;min-height:50px;background:var(--acid);color:var(--ink);padding:10px clamp(16px,2vw,28px);cursor:pointer;font-weight:750;list-style:none}
-.fund-transfer summary::-webkit-details-marker{display:none}
-.fund-transfer small{font-size:.64rem;letter-spacing:.06em;padding:3px 7px;border:1px solid #54702e80;border-radius:20px}
+.fund-transfer>summary{display:flex;align-items:center;gap:10px;min-height:50px;background:var(--acid);color:var(--ink);padding:10px clamp(16px,2vw,28px);cursor:pointer;font-weight:750;list-style:none}
+.fund-transfer>summary::-webkit-details-marker{display:none}
+.fund-transfer>summary small{font-size:.64rem;letter-spacing:.06em;padding:3px 7px;border:1px solid #54702e80;border-radius:20px}
 .fund-plus{margin-left:auto;position:relative;width:16px;height:2px;background:currentColor}
 .fund-plus::after{content:"";position:absolute;inset:0;background:currentColor;transform:rotate(90deg)}
 .fund-transfer[open] .fund-plus::after{transform:rotate(0)}
@@ -171,7 +171,7 @@ dialog{border:none;background:var(--paper);color:var(--ink);border-radius:10px;p
 .fund-network code{display:block;overflow-wrap:anywhere;user-select:all;font-size:.82rem;margin:10px 0}
 .fund-copy-address{background:var(--ink);color:var(--white);padding:9px 13px;border-radius:5px;min-height:44px;font-size:.8rem}
 .travel-fund :focus-visible{outline:3px solid #365db3;outline-offset:-3px}
-@media(max-width:600px){.fund-intro{grid-template-columns:1fr}.fund-photo{height:80px;min-height:0;object-position:50% 53%}.fund-copy{padding:15px 17px}.fund-wallet{grid-template-columns:1fr;gap:12px;padding:16px}.fund-wallet img{width:148px;justify-self:center}.fund-transfer summary{font-size:.86rem}}
+@media(max-width:600px){.fund-intro{grid-template-columns:1fr}.fund-photo{height:80px;min-height:0;object-position:50% 53%}.fund-copy{padding:15px 17px}.fund-wallet{grid-template-columns:1fr;gap:12px;padding:16px}.fund-wallet img{width:148px;justify-self:center}.fund-transfer>summary{font-size:.86rem}}
 @media(prefers-reduced-motion:no-preference){html:not(.motion-paused) .fund-transfer[open] .fund-wallet{animation:fund-open .25s ease-out}html:not(.motion-paused) .fund-plus::after{transition:transform .2s ease}@keyframes fund-open{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}}
 .fund-chains{min-width:0;margin:0;border:0;padding:16px clamp(16px,2vw,28px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fund-chains label{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:44px;gap:4px 7px;background:#f8f8ef;border:1px solid #bcc9aa;border-radius:6px;cursor:pointer;font-size:.76rem}
@@ -248,3 +248,10 @@ dialog{border:none;background:var(--paper);color:var(--ink);border-radius:10px;p
 .continuum-view-info{display:flex;align-items:center;justify-content:space-between;color:#506277;font-size:.72rem}
 .continuum-view-info button{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:650px){.continuum-chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.product-continuum{display:flex;gap:13px}.continuum-identity{position:relative;width:100%;min-height:100px;padding-left:80px}.continuum-field{position:absolute;left:-7px;top:0;width:84px;margin:0}.continuum-identity p{font-size:.78rem}.continuum-chapters button,.continuum-view-info button{min-height:44px}.continuum-name h3{font-size:1.85rem}.continuum-name img{width:28px}}
+
+.thanks-note{color:#233327;background:#fafbf3;border-top:1px solid #c7d0bc}
+.thanks-note>summary{display:grid;grid-template-columns:38px minmax(0,1fr) 16px;align-items:center;gap:13px;padding:15px clamp(14px,2.4vw,32px);background:#f6f8ed;cursor:pointer;list-style:none}
+.thanks-note>summary::-webkit-details-marker{display:none}.thanks-symbol{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#e0eacf;color:#294535}.thanks-symbol .icon{width:21px;height:21px}
+.thanks-label{display:grid;gap:3px;min-width:0;text-align:left;letter-spacing:normal}.thanks-label strong{font-size:clamp(.91rem,1.45vw,1.15rem);line-height:1.25;overflow-wrap:anywhere}.thanks-label small{font-size:.76rem;line-height:1.35;color:#526047;font-weight:500}
+.thanks-chevron{width:9px;height:9px;border:solid #47543f;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);justify-self:center;transition:transform .2s ease}.thanks-note[open] .thanks-chevron{transform:rotate(225deg)}
+#thanks-form{max-width:680px;margin:auto;padding:20px clamp(16px,3vw,32px) 26px}#thanks-form select{display:block;max-width:100%;width:100%;min-height:44px;padding:8px 12px;border:1px solid #a5b499;border-radius:6px;color:#243227;background:#fcfcf4;font:inherit;font-size:16px}#thanks-form .thanks-mail p{margin:0}.thanks-note:target{scroll-margin-top:80px}

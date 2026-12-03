@@ -59,6 +59,7 @@
       <a href="#life">Travel</a>
       <a href="#music">Music</a>
       <a href="#projects">Projects</a>
+      <a href="#support">Support</a>
       <a class="header-contact" href="mailto:comet-ode.9d@icloud.com?subject=WENSDAY%20%E2%80%94%20collaborations%20and%20advertising" aria-label="Ads &amp; collaborations" data-track="contact-email"><span class="nav-full">Ads &amp; collaborations</span><span class="nav-short">Collaborations</span></a>
     </nav>
     <nav class="language-switch" aria-label="Site language"><a href="/?lang=ru" lang="ru" data-lang="ru" aria-label="Russian">RU</a><a href="/en/?lang=en" lang="en" data-lang="en" aria-label="English">EN</a></nav>
@@ -409,14 +410,16 @@
       <button type="button" class="fund-copy-address" data-standard="TRC20" hidden>Copy address</button>
     </div></div>
             </fieldset>
-            <details class="thanks-note">
-              <summary>Get a personal Telegram video <span aria-hidden="true">＋</span></summary>
+          </details>
+          <details class="thanks-note" id="thanks">
+              <summary><span class="thanks-symbol"><svg class="icon" aria-hidden="true"><use href="#i-telegram"/></svg></span><span class="thanks-label"><strong>Get a personal Telegram video</strong><small>A personal thank-you for your donation</small></span><span class="thanks-chevron" aria-hidden="true"></span></summary>
               <div class="thanks-basic"><p>Thank you for supporting the trip! Email me your @username so I can thank you personally on Telegram.</p><a href="mailto:comet-ode.9d@icloud.com?subject=WENSDAY%20%2F%20Telegram" data-track="contact-email">Open email draft</a></div>
               <form id="thanks-form" method="post" hidden>
                 <p>Thank you for supporting the trip! Leave your Telegram handle and I’ll thank you myself with a message or a round video.</p>
                 <label>Your Telegram<input name="telegram" placeholder="@username" required maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="@?[A-Za-z][A-Za-z0-9_]{4,31}"></label>
                 <label>Transaction hash <small>optional</small><input name="tx" maxlength="66" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="thanks-network"></label>
-                <span id="thanks-network"></span>
+                <label>Transfer network<select name="thanksNetwork"><option value="BEP20">BNB Smart Chain · BEP20</option><option value="TRC20">TRON · TRC20</option></select></label>
+                <span id="thanks-network" class="sr-only"></span>
                 <p class="thanks-privacy" data-direct-only hidden>Only I can see your contact. It is kept for up to 30 days. You can also chip in without leaving a message.</p>
                 <button type="submit" data-direct-only hidden>Send my contact</button>
                 <div class="thanks-mail">
@@ -426,7 +429,6 @@
                 </div>
                 <p role="status" aria-live="polite"></p>
               </form>
-            </details>
           </details>
         </section>
         <div class="contact-row" id="contact"><div><span class="eyebrow">GOT AN IDEA?</span><p>Collaborations &amp; advertising</p></div><a class="contact-email" href="mailto:comet-ode.9d@icloud.com?subject=WENSDAY%20%E2%80%94%20collaborations%20and%20advertising" data-track="contact-email"><span>comet-ode.9d@icloud.com</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><button type="button" class="copy-email" data-copy-email="comet-ode.9d@icloud.com" aria-label="Copy collaboration email">Copy</button></div>

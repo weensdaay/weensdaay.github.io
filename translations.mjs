@@ -9,6 +9,7 @@ export default {
   'Путешествия ':'Travels ',
   'в кадре.':'on film.',
   'Популярные влоги':'Popular travel films',
+  'Поддержать':'Support', 'Личное спасибо за донат':'A personal thank-you for your donation', 'Сеть перевода':'Transfer network',
   'Получить кружок в Telegram':'Get a personal Telegram video',
   'Спасибо за донат! Оставь свой Telegram, и я напишу тебе лично или запишу кружок с благодарностью.':'Thank you for supporting the trip! Leave your Telegram handle and I’ll thank you myself with a message or a round video.',
   'Спасибо за донат! Напиши в письме свой @username, и я лично поблагодарю тебя в Telegram.':'Thank you for supporting the trip! Email me your @username so I can thank you personally on Telegram.',
