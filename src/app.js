@@ -117,6 +117,24 @@
     }
   });
 
+  document.querySelectorAll('.fund-copy-address').forEach(walletButton => {
+    const walletAddress = walletButton.parentElement.querySelector('code');
+    walletButton.hidden = false;
+    walletButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(walletAddress.textContent);
+        announce(text(`Адрес USDT (${walletButton.dataset.standard}) скопирован.`, `USDT (${walletButton.dataset.standard}) address copied.`));
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(walletAddress);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        announce(text('Адрес выделен — скопируй его вручную.', 'Address selected — copy it manually.'));
+      }
+    });
+  });
+
   // Fetch just the next local picture when it is needed, never the whole gallery.
   document.querySelectorAll('[data-gallery]').forEach(gallery => {
     const slides = [...gallery.querySelectorAll('.media-slide')];

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.country.is{{analytics-connect}} https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/stats.json; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://i.ytimg.com/vi/; font-src 'self'; connect-src 'self' https://api.country.is{{analytics-connect}} https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/stats.json https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/vlogs.json; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{title}}</title>
@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./locale.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./vlogs.js" type="module"></script>
   <script src="./stats.js" type="module"></script>
   <script src="./analytics.js" type="module"></script>
 </head>
@@ -110,7 +111,7 @@
             <span class="life-script" aria-hidden="true">всё только<br>начинается.</span>
             <div class="world-visual-bottom"><span>БЕЗ ГОТОВОГО СЦЕНАРИЯ.<br>С ОТКРЫТЫМИ ГЛАЗАМИ.</span><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></div>
           </div>
-          <div class="world-content"><div class="world-title"><h3>Мир вокруг</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></div><p>Дороги, острова, случайные встречи.<br>Моя жизнь по ту сторону монтажа.</p><div class="vlog-feature reel-feature"><div class="vlog-heading"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg><div><strong>Instagram · Reels</strong><span>Места и моменты. В движении.</span></div></div>{{reel-gallery}}</div><div class="vlog-feature"><div class="vlog-heading"><svg class="icon" aria-hidden="true"><use href="#i-youtube"/></svg><div><strong>YouTube · влоги</strong><span>Путешествия длиннее одного кадра.</span></div></div>{{vlog-gallery}}</div><div class="social-links">{{life-links}}</div></div>
+          <div class="world-content"><div class="world-title"><h3>Мир вокруг</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></div><p>Дороги, острова, случайные встречи.<br>Моя жизнь по ту сторону монтажа.</p><div class="vlog-feature reel-feature"><div class="vlog-heading"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg><div><strong>Instagram · Reels</strong><span>Места и моменты. В движении.</span></div></div>{{reel-gallery}}</div><div class="vlog-feature"><div class="vlog-heading"><svg class="icon" aria-hidden="true"><use href="#i-youtube"/></svg><div><strong>YouTube · влоги</strong><span>Путешествия длиннее одного кадра.</span></div></div>{{latest-vlogs}}<div class="vlog-archive-label">Из прошлых поездок</div>{{vlog-gallery}}</div><div class="social-links">{{life-links}}</div></div>
         </article>
       </div>
     </section>
@@ -134,6 +135,24 @@
       <div class="wrap">
         <div class="footer-top"><span class="eyebrow">РАД, ЧТО ТЫ ЗДЕСЬ.</span><span class="eyebrow">ПРОДОЛЖЕНИЕ СЛЕДУЕТ ↗</span></div>
         <div class="footer-main"><h2>Увидимся<br><em>где-нибудь.</em></h2>{{telegram-footer}}</div>
+        <section id="support" class="travel-fund" aria-labelledby="travel-fund-title">
+          <div class="fund-intro">
+            <img class="fund-photo" src="./assets/hero-lake-road.webp" width="450" height="600" loading="lazy" decoding="async" alt="">
+            <div class="fund-copy">
+              <span class="eyebrow">КОПИЛКА НА ПУТЕШЕСТВИЯ</span>
+              <h2 id="travel-fund-title">На следующий <em>влог.</em></h2>
+              <p>Если тебе нравятся мои влоги, можно подкинуть любую сумму на дорогу. Это бензин для байка, билет на паром и ещё одна история, которую я смогу снять. Спасибо!</p>
+            </div>
+          </div>
+          <details class="fund-transfer">
+            <summary><span>Поддержать поездку</span><small>USDT</small><span class="fund-plus" aria-hidden="true"></span></summary>
+            <fieldset class="fund-chains"><legend class="sr-only">Сеть перевода USDT</legend>
+              <input type="radio" class="sr-only" name="fund-chain" id="chain-bsc" checked><label for="chain-bsc">BNB Smart Chain <b>BEP20</b></label>
+              <input type="radio" class="sr-only" name="fund-chain" id="chain-tron"><label for="chain-tron">TRON <b>TRC20</b></label>
+              {{fund-wallets}}
+            </fieldset>
+          </details>
+        </section>
         <div class="contact-row" id="contact"><div><span class="eyebrow">ЕСТЬ ИДЕЯ?</span><p>Сотрудничество и реклама</p></div><a class="contact-email" href="{{contact-mailto}}"><span>{{contact-email}}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><button type="button" class="copy-email" data-copy-email="{{contact-email}}" aria-label="Скопировать почту для сотрудничества">Копировать</button></div>
         {{analytics-privacy}}
         <div class="footer-bottom"><a href="#" class="footer-wordmark" aria-label="WENSDAY — наверх">WENSDAY<svg aria-hidden="true"><use href="#i-star"/></svg></a><span>© 2026 Андрей Середа</span><a class="back-top" href="#">Наверх ↑</a></div>

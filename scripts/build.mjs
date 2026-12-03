@@ -11,6 +11,7 @@ import {renderProjectShowcase, renderBaliPreview} from './render-projects.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'docs');
+const latestVlogs = JSON.parse(await fs.readFile(path.join(root,'stats/vlogs.json'),'utf8'));
 const stats = JSON.parse(await fs.readFile(path.join(root,'stats/snapshot.json'),'utf8'));
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -62,6 +63,7 @@ const quickLinks = [
   {name:'The Hundred',icon:'star',url:config.projects.hundred,detail:'Искусство на шлемах'},
   {name:'Continuum',icon:'star',url:config.projects.continuum,detail:'Пространство для целей'},
   {name:'Bali Trips',icon:'arrow',url:config.projects.bali,detail:'Путешествия по Бали'},
+  {name:'GlowRoster',icon:'star',url:config.projects.glowroster,detail:'Каталог креаторов · 18+'},
   {name:'IconBeast',icon:'star',url:config.projects.iconbeast,detail:'Студия иконок для приложений'},
   {name:'Сотрудничество и реклама',icon:'mail',url:mailto,detail:config.contact.email},
   ...media.albums.map(item => ({...item,name:item.title,icon:'music',detail:'Andry Wednesday · релиз'})),
@@ -81,6 +83,15 @@ const quickLink = item => {
 for (const url of [config.origin, config.telegram, ...Object.values(config.projects)]) validUrl(url);
 let html = await fs.readFile(path.join(root,'src/index.html'), 'utf8');
 const tokens = {
+  'fund-wallets': [
+    {id:'bsc', network:'BNB Smart Chain', standard:'BEP20', address:'0x9Ba866F6593c9E251082Ea33D373698b954978C1'},
+    {id:'tron', network:'TRON', standard:'TRC20', address:'TKkZEUpZEYkQn79Fs8PqR8caygJhCYBGRh'},
+  ].map(({id,network,standard,address}) => `<div class="fund-wallet wallet-${id}">
+    <img src="./assets/travel-usdt-${standard.toLowerCase()}.png" width="296" height="296" loading="lazy" alt="QR-код адреса для USDT в сети ${network}">
+    <div class="fund-network"><strong>USDT · ${network} (${standard})</strong><p>Выбери эту сеть при отправке. Сумму укажи в своём кошельке.</p>
+      <code dir="ltr">${address}</code>
+      <button type="button" class="fund-copy-address" data-standard="${standard}" hidden>Скопировать адрес</button>
+    </div></div>`).join(''),
   'public-stats': '<!--PUBLIC-STATS-->',
   'analytics-privacy': analytics.endpoint ? '<details class="analytics-privacy"><summary>Конфиденциальность</summary><p>Считаем посещения и переходы по кнопкам: платформа, страна, тип устройства. Без cookies, записи экрана и имён. IP-адреса не сохраняем. Случайный номер визита живёт до 30 минут бездействия, максимум 4 часа; история событий — 90 дней. Страна определяется по соединению и может отражать VPN. Для сбора используем Cloudflare. Сигналы Do Not Track и Global Privacy Control учитываются.</p><button type="button" data-analytics-opt-out data-enabled="Отключить статистику в этом браузере" data-disabled="Статистика отключена · включить со следующего открытия" aria-pressed="false">Отключить статистику в этом браузере</button></details>' : '',
   'analytics-connect': analytics.endpoint ? ` ${esc(new URL(analytics.endpoint).origin)}` : '',
@@ -94,6 +105,7 @@ const tokens = {
   'science-gallery': gallery(media.science,{label:'Видео о науке',classes:'video-gallery',interval:6500}),
   'life-gallery': gallery(media.photos,{label:'Путешествия и жизнь',classes:'travel-gallery',offset:1,interval:7200,controls:false,captions:false}),
   'reel-gallery': gallery(media.reels,{label:'Instagram — путешествия и Reels',classes:'video-gallery reel-gallery',interval:7600}),
+  'latest-vlogs': `<div class="latest-vlogs"><strong class="vlog-archive-label">Свежие выпуски</strong><div class="vlog-latest-list">${latestVlogs.videos.map(({id,title}) => `<a class="vlog-latest-item" data-id="${esc(id)}" data-track="youtube-life" ${external('https://www.youtube.com/watch?v=' + id)}><img loading="lazy" decoding="async" src="./assets/vlog-${esc(id)}.webp" width="320" height="180" alt=""><span>${esc(title)}</span></a>`).join('')}</div></div>`,
   'vlog-gallery': gallery(media.vlogs,{label:'YouTube — влоги',classes:'video-gallery vlog-gallery',interval:7000}),
   'album-gallery': gallery(media.albums,{label:'Релизы Andry Wednesday',classes:'album-gallery',interval:6700}),
   'science-links': social(config.science), 'life-links': social(config.life),
@@ -139,16 +151,17 @@ englishHtml = englishHtml.replace('<html lang="ru">','<html lang="en">')
   .replaceAll('"./','"../');
 await fs.mkdir(path.join(output,'en'),{recursive:true});
 await fs.writeFile(path.join(output,'en/index.html'),englishHtml.replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'en'))));
-for (const language of ['ru','en']) {
+const independentBaliApp = await fs.access(path.join(output,'bali-trips/preview/index.html')).then(() => true, () => false);
+if (!independentBaliApp) for (const language of ['ru','en']) {
   const directory=path.join(output,language === 'en' ? 'en/bali-trips' : 'bali-trips');
   await fs.mkdir(directory,{recursive:true});
   await fs.writeFile(path.join(directory,'index.html'),renderBaliPreview(language,config));
 }
 await fs.writeFile(path.join(output,'stats.json'),JSON.stringify(stats)+'\n');
-await Promise.all(['styles.css','app.js','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
+await Promise.all(['styles.css','app.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
 await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true});
 await fs.writeFile(path.join(output,'.nojekyll'),'');
-await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
+if (!independentBaliApp) await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
 await fs.writeFile(path.join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/en/','/bali-trips/','/en/bali-trips/'].map(route=>`<url><loc>${esc(config.origin)}${route}</loc></url>`).join('')}</urlset>\n`);
 const securityMeta = html.match(/<meta http-equiv="Content-Security-Policy"[^>]+>/)[0];
 await fs.writeFile(path.join(output,'404.html'),`<!doctype html><html lang="ru"><meta charset="utf-8">${securityMeta}<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена — WENSDAY</title><link rel="stylesheet" href="/styles.css"><body><main class="not-found"><span class="eyebrow">404 / НЕМНОГО НЕ ТУДА</span><h1>Свернули<br>с маршрута.</h1><p>Этой страницы нет. Всё самое интересное — на главной.</p><a class="text-link" href="/">Вернуться к WENSDAY ↗</a></main></body></html>`);

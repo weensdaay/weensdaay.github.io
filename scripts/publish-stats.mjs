@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import {repository,dataBranch} from '../stats/accounts.mjs';
+import {validateVlogs} from '../src/vlogs-model.mjs';
 import {validateSnapshot} from '../src/stats-model.mjs';
 import {validateHistory,emptyHistory,mergeHistory,makeSnapshot} from './stats-history.mjs';
 
@@ -28,10 +29,19 @@ if(ref) {
 // history download must never erase older baselines.
 const history=mergeHistory(previous,incoming,proposed.checkedAt);
 const snapshot=makeSnapshot(history,proposed.checkedAt,Object.fromEntries(proposed.accounts.map(item=>[item.id,item.status])));
-const tree=await request('/git/trees','POST',{tree:[
+const entries = [
   {path:'history.json',mode:'100644',type:'blob',content:JSON.stringify(history)+'\n'},
   {path:'stats.json',mode:'100644',type:'blob',content:JSON.stringify(snapshot)+'\n'},
-]});
+];
+try {
+  const feed = validateVlogs(JSON.parse(await fs.readFile('.stats-output/vlogs.json', 'utf8')));
+  entries.push({path:'vlogs.json',mode:'100644',type:'blob',content:JSON.stringify(feed)+'\n'});
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+// Inherit the previous tree so a temporary YouTube outage retains the last good listing.
+const parent = ref ? await request('/git/commits/' + ref.object.sha) : null;
+const tree = await request('/git/trees','POST',{...(parent ? {base_tree: parent.tree.sha} : {}),tree:entries});
 const commit=await request('/git/commits','POST',{message:`Update public counters ${proposed.checkedAt.slice(0,10)}`,tree:tree.sha,parents:ref?[ref.object.sha]:[]});
 if(ref) await request(`/git/refs/heads/${dataBranch}`,'PATCH',{sha:commit.sha,force:false});
 else await request('/git/refs','POST',{ref:`refs/heads/${dataBranch}`,sha:commit.sha});

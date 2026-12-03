@@ -44,6 +44,10 @@ export function renderProjectShowcase({gallery,project,external,icon}) {
       ${action('hundred','The Hundred','Шлем как личное высказывание. Ручная роспись, характер и свобода быть собой.','Новая история на подходе')}
       <span class="product-footnote">Авторский проект · искусство вне экрана</span>
     </article>
+    <a class="glow-card reveal" id="glowroster" ${external(config.projects.glowroster)}>
+      <div class="glow-brand"><span class="eyebrow">КАТАЛОГ КРЕАТОРОВ · 18+</span><h3>Glow<span>Roster</span></h3></div>
+      <div class="glow-invite"><p>Помнишь только ник? Найди любимого креатора и собери все его соцсети и страницы подписки в одном месте.</p><span class="glow-open">Найти креатора <span aria-hidden="true">↗</span></span></div>
+    </a>
   </div>`;
 }
 

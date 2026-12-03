@@ -3,6 +3,8 @@ import {accounts,dataOrigin} from '../stats/accounts.mjs';
 import {validateHistory,addSample,makeSnapshot} from './stats-history.mjs';
 import {parseYouTube,parseInstagram,parseTelegram,parseTikTok} from './public-parsers.mjs';
 
+import {parseVlogs} from './vlogs.mjs';
+
 const parsers={youtube:parseYouTube,instagram:parseInstagram,telegram:parseTelegram,tiktok:parseTikTok};
 const now=new Date().toISOString();
 async function readPublic(url,maxBytes=5_000_000) {
@@ -32,3 +34,10 @@ await fs.mkdir('.stats-output',{recursive:true});
 await fs.writeFile('.stats-output/history.json',JSON.stringify(history)+'\n');
 await fs.writeFile('.stats-output/stats.json',JSON.stringify(makeSnapshot(history,now,results))+'\n');
 console.log(`Collected ${Object.values(results).filter(x=>x==='ok').length}/${accounts.length} public profiles.`);
+
+try {
+  const feed = parseVlogs(await readPublic('https://www.youtube.com/@wensdayblog/videos?hl=ru'));
+  await fs.writeFile('.stats-output/vlogs.json', JSON.stringify(feed) + '\n');
+} catch {
+  console.log('Vlog listing unavailable; keeping the last published feed.');
+}

@@ -87,3 +87,19 @@ test('public pages enforce CSP and contain no editing surfaces or remote executa
     assert.ok(html.indexOf('Content-Security-Policy')<html.indexOf('<script'));
   }
 });
+
+test('travel feed accepts only the real channel, selected videos tab and distinct video IDs',async()=>{
+  const {parseVlogs}=await import('../scripts/vlogs.mjs');
+  const {vlogChannel,validateVlogs}=await import('../src/vlogs-model.mjs');
+  const baseline=JSON.parse(await fs.readFile(new URL('../stats/vlogs.json',import.meta.url),'utf8'));
+  assert.deepEqual(validateVlogs(baseline),baseline);
+  const richItems=baseline.videos.map(({id,title})=>({richItemRenderer:{content:{lockupViewModel:{contentType:'LOCKUP_CONTENT_TYPE_VIDEO',contentId:id,metadata:{lockupMetadataViewModel:{title:{content:title}}}}}}}));
+  const page={metadata:{channelMetadataRenderer:{externalId:vlogChannel}},contents:{twoColumnBrowseResultsRenderer:{tabs:[{tabRenderer:{selected:true,endpoint:{commandMetadata:{webCommandMetadata:{url:'/@wensdayblog/videos'}}},content:{richGridRenderer:{contents:richItems}}}}]}}};
+  const html=()=> 'var ytInitialData = '+JSON.stringify(page)+';';
+  assert.deepEqual(parseVlogs(html()),baseline);
+  page.contents.twoColumnBrowseResultsRenderer.tabs[0].tabRenderer.endpoint.commandMetadata.webCommandMetadata.url='/@wensdayblog/shorts';
+  assert.throws(()=>parseVlogs(html()));
+  assert.throws(()=>validateVlogs({...baseline,channel:'different'}));
+  assert.throws(()=>validateVlogs({...baseline,videos:[baseline.videos[0],baseline.videos[0]]}));
+  assert.throws(()=>validateVlogs({...baseline,videos:[{id:'https://example.com',title:'wrong'}]}));
+});

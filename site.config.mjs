@@ -36,8 +36,9 @@ export default {
   ],
   projects: {
     hundred: null,
-    continuum: 'https://continuum-mobile.zendard78.chatgpt.site/',
+    continuum: 'https://continuum-mobile.weensdaay.chatgpt.site/',
     bali: 'https://weensdaay.github.io/bali-trips/',
+    glowroster: 'https://getglowroster.org/',
     iconbeast: 'https://iconbeast.org/'
   }
 };

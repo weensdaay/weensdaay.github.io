@@ -97,12 +97,17 @@
   {
     "id": "project-continuum",
     "name": "continuum",
-    "url": "https://continuum-mobile.zendard78.chatgpt.site/"
+    "url": "https://continuum-mobile.weensdaay.chatgpt.site/"
   },
   {
     "id": "project-bali",
     "name": "bali",
     "url": "https://weensdaay.github.io/bali-trips/"
+  },
+  {
+    "id": "project-glowroster",
+    "name": "glowroster",
+    "url": "https://getglowroster.org/"
   },
   {
     "id": "project-iconbeast",
