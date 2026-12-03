@@ -409,15 +409,21 @@
       <button type="button" class="fund-copy-address" data-standard="TRC20" hidden>Скопировать адрес</button>
     </div></div>
             </fieldset>
-            <details class="thanks-note" hidden>
+            <details class="thanks-note">
               <summary>Получить кружок в Telegram <span aria-hidden="true">＋</span></summary>
-              <form id="thanks-form" method="post">
-                <p>Уже поддержал поездку? Оставь свой Telegram, и я напишу тебе лично или запишу кружок с благодарностью.</p>
+              <div class="thanks-basic"><p>Спасибо за донат! Напиши в письме свой @username, и я лично поблагодарю тебя в Telegram.</p><a href="mailto:comet-ode.9d@icloud.com?subject=WENSDAY%20%2F%20Telegram" data-track="contact-email">Открыть письмо</a></div>
+              <form id="thanks-form" method="post" hidden>
+                <p>Спасибо за донат! Оставь свой Telegram, и я напишу тебе лично или запишу кружок с благодарностью.</p>
                 <label>Твой Telegram<input name="telegram" placeholder="@username" required maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="@?[A-Za-z][A-Za-z0-9_]{4,31}"></label>
                 <label>Хеш перевода <small>по желанию</small><input name="tx" maxlength="66" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="thanks-network"></label>
                 <span id="thanks-network"></span>
-                <p class="thanks-privacy">Контакт увижу только я. Он хранится до 30 дней. Можно поддержать поездку и без сообщения.</p>
-                <button type="submit">Оставить контакт</button>
+                <p class="thanks-privacy" data-direct-only hidden>Контакт увижу только я. Он хранится до 30 дней. Можно поддержать поездку и без сообщения.</p>
+                <button type="submit" data-direct-only hidden>Оставить контакт</button>
+                <div class="thanks-mail">
+                  <p>Откроется черновик на мою почту. Проверь его и нажми «Отправить» в почтовом приложении.</p>
+                  <a class="thanks-mail-action" href="mailto:comet-ode.9d@icloud.com?subject=WENSDAY%20%2F%20Telegram" data-track="contact-email">Открыть письмо</a>
+                  <small>comet-ode.9d@icloud.com</small>
+                </div>
                 <p role="status" aria-live="polite"></p>
               </form>
             </details>

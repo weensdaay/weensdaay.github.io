@@ -409,15 +409,21 @@
       <button type="button" class="fund-copy-address" data-standard="TRC20" hidden>Copy address</button>
     </div></div>
             </fieldset>
-            <details class="thanks-note" hidden>
+            <details class="thanks-note">
               <summary>Get a personal Telegram video <span aria-hidden="true">＋</span></summary>
-              <form id="thanks-form" method="post">
-                <p>Already chipped in? Leave your Telegram handle and I’ll thank you myself with a message or a round video.</p>
+              <div class="thanks-basic"><p>Thank you for supporting the trip! Email me your @username so I can thank you personally on Telegram.</p><a href="mailto:comet-ode.9d@icloud.com?subject=WENSDAY%20%2F%20Telegram" data-track="contact-email">Open email draft</a></div>
+              <form id="thanks-form" method="post" hidden>
+                <p>Thank you for supporting the trip! Leave your Telegram handle and I’ll thank you myself with a message or a round video.</p>
                 <label>Your Telegram<input name="telegram" placeholder="@username" required maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="@?[A-Za-z][A-Za-z0-9_]{4,31}"></label>
                 <label>Transaction hash <small>optional</small><input name="tx" maxlength="66" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="thanks-network"></label>
                 <span id="thanks-network"></span>
-                <p class="thanks-privacy">Only I can see your contact. It is kept for up to 30 days. You can also chip in without leaving a message.</p>
-                <button type="submit">Send my contact</button>
+                <p class="thanks-privacy" data-direct-only hidden>Only I can see your contact. It is kept for up to 30 days. You can also chip in without leaving a message.</p>
+                <button type="submit" data-direct-only hidden>Send my contact</button>
+                <div class="thanks-mail">
+                  <p>This opens a draft addressed to me. Review it and press Send in your email app.</p>
+                  <a class="thanks-mail-action" href="mailto:comet-ode.9d@icloud.com?subject=WENSDAY%20%2F%20Telegram" data-track="contact-email">Open email draft</a>
+                  <small>comet-ode.9d@icloud.com</small>
+                </div>
                 <p role="status" aria-live="polite"></p>
               </form>
             </details>

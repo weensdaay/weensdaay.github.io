@@ -102,6 +102,7 @@ const tokens = {
   'analytics-connect': analytics.endpoint ? ` ${esc(new URL(analytics.endpoint).origin)}` : '',
   title: esc(config.title), description: esc(config.description), origin: esc(config.origin),
   'contact-email': esc(config.contact.email),
+  'thanks-mailto': `mailto:${esc(config.contact.email)}?subject=WENSDAY%20%2F%20Telegram`,
   'contact-mailto': `mailto:${esc(config.contact.email)}?subject=${encodeURIComponent(config.contact.subject)}`,
   'quick-links': mixedLinks.map(quickLink).join(''),
   'hero-left': gallery(media.photos.filter((_,index)=>index%3===1),{label:'По пути',classes:'polaroid-gallery',interval:7400,controls:false,eager:true,captions:false}),

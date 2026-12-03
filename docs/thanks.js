@@ -1,7 +1,7 @@
 import settings from './analytics-settings.mjs';
 
 const form = document.getElementById('thanks-form');
-if (form && settings.endpoint) {
+if (form) {
   const en = document.documentElement.lang === 'en';
   const t = (ru, english) => en ? english : ru;
   const box = form.closest('.thanks-note');
@@ -11,35 +11,60 @@ if (form && settings.endpoint) {
   const telegram = form.elements.telegram;
   const tx = form.elements.tx;
   const network = () => transfer.querySelector('#chain-tron').checked ? 'TRC20' : 'BEP20';
+  const mail = form.querySelector('.thanks-mail');
+  const draft = mail.querySelector('a');
+  const address = new URL(draft.href).pathname;
+  const updateDraft = () => {
+    const handle = telegram.value.trim().replace(/^@/, '');
+    const lines = [t('Мой Telegram', 'My Telegram') + ': @' + handle, 'USDT · ' + network()];
+    if (tx.value.trim()) lines.push(t('Хеш перевода', 'Transaction hash') + ': ' + tx.value.trim());
+    draft.href = 'mailto:' + address + '?subject=' + encodeURIComponent(t('Поддержка поездки WENSDAY', 'Supporting the WENSDAY trip')) + '&body=' + encodeURIComponent(lines.join('\r\n'));
+  };
   const showNetwork = () => {
+    updateDraft();
     form.querySelector('#thanks-network').textContent = t('Выбранная сеть · ', 'Selected network · ') + network();
     tx.setCustomValidity('');
   };
   transfer.querySelectorAll('[name="fund-chain"]').forEach(radio => radio.addEventListener('change', showNetwork));
+  form.addEventListener('input', updateDraft);
   tx.addEventListener('input', () => tx.setCustomValidity(''));
   showNetwork();
+  box.querySelector('.thanks-basic').hidden = true;
+  form.hidden = false;
+  let direct = false;
   async function checkAvailability() {
-    if (!transfer.open || !box.hidden) return;
+    if (!settings.endpoint || !transfer.open || direct) return;
     try {
       const result = await fetch(new URL('/v1/thanks/status', settings.endpoint), {
         credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5000)
       });
-      if (result.ok && (await result.json()).accepting === true) box.hidden = false;
+      if (result.ok && (await result.json()).accepting === true && !box.open) {
+        direct = true;
+        mail.hidden = true;
+        form.querySelectorAll('[data-direct-only]').forEach(element => { element.hidden = false; });
+      }
     } catch { /* Payment details stay usable when the private inbox is unavailable. */ }
   }
   transfer.addEventListener('toggle', checkAvailability);
   checkAvailability();
   let lastData, requestID, pending = false;
+  function validContact() {
+    const hash = tx.value.trim();
+    const validHash = network() === 'BEP20' ? /^0x[a-f0-9]{64}$/i : /^[a-f0-9]{64}$/i;
+    tx.setCustomValidity(hash && !validHash.test(hash) ? t('Проверь хеш перевода для выбранной сети.', 'Check the transaction hash for the selected network.') : '');
+    return form.reportValidity();
+  }
+  draft.addEventListener('click', event => {
+    if (!validContact()) { event.preventDefault(); return; }
+    updateDraft();
+    status.textContent = t('Отправь письмо из своей почты. Если черновик не открылся, напиши на адрес выше.', 'Send the draft in your email app. If it didn’t open, use the address above.');
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !validContact()) return;
+    if (!direct) { draft.click(); return; }
     const chain = network();
     const hash = tx.value.trim();
-    if (hash && !(chain === 'BEP20' ? /^0x[a-f0-9]{64}$/i : /^[a-f0-9]{64}$/i).test(hash)) {
-      tx.setCustomValidity(t('Проверь хеш перевода для выбранной сети.', 'Check the transaction hash for the selected network.'));
-      tx.reportValidity();
-      return;
-    }
     const data = {telegram:telegram.value.trim().replace(/^@/,''),network:chain,txHash:hash || null};
     if (JSON.stringify(data) !== lastData) {
       requestID = crypto.randomUUID();
@@ -56,10 +81,12 @@ if (form && settings.endpoint) {
       } else if (response.status === 202 && (await response.json()).accepted === true) {
         status.textContent = t('Спасибо! Твой контакт у меня.', 'Thank you! I’ve got your contact.');
         form.reset();
+        mail.hidden = true;
         button.hidden = true;
         telegram.disabled = tx.disabled = true;
       } else throw Error('Unavailable');
     } catch {
+      mail.hidden = false;
       status.textContent = t('Доставка не подтверждена. Попробуй ещё раз.', 'Delivery could not be confirmed. Please try again.');
     } finally { pending = false; button.disabled = false; }
   });

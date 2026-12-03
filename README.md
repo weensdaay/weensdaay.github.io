@@ -82,7 +82,7 @@ The public site and public social-account counters remain static and separate fr
 
 67 Control 0.5.0 adds WENSDAY overview, source/account attribution, countries, coarse devices, outgoing destinations, section/scroll actions, and nine profile links to copy. Use a different tagged link in each bio to identify the specific account. Referrers alone often disappear in social apps. No names, raw IPs, full user agents, full referrer URLs, screen recording, social credentials or persistent visitor IDs are stored. Session IDs expire after30min idle/4h total. Events expire after90days. DNT/GPC and the optional footer opt-out stop collection.
 
-The optional donor contact form checks Worker availability when the donation panel opens. It sends the submitted Telegram handle, selected network and optional transaction hash to a private 30-day inbox accessible with the native owner credential. A form submission is a contact request, not confirmation of a transfer.
+The donor can open a prefilled draft addressed to the public contact email and send it from their own mail app. The optional private inbox is offered when its Worker confirms availability. It sends the submitted Telegram handle, selected network and optional transaction hash to a private 30-day inbox accessible with the native owner credential. A form submission is a contact request, not confirmation of a transfer.
 
 See `analytics/README.md` for deployment, API contract and security limits. Read secrets belong only in the Worker and native Keychain; never put them in this repository, Pages, URL query parameters or client JavaScript. New deployments require an authorized Cloudflare connection. The collector and native 67 Control connection were verified live on 2026-10-14.
 

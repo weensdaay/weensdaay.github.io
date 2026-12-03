@@ -221,8 +221,9 @@ dialog{border:none;background:var(--paper);color:var(--ink);border-radius:10px;p
 #thanks-form label small,#thanks-network{font-size:.74rem;color:#4a5847;font-weight:500}
 #thanks-form input{display:block;background:#fcfcf4;width:100%;border:1px solid #a5b499;border-radius:5px;color:var(--ink);font:inherit;font-size:16px;min-height:44px;padding:9px 12px;margin-top:5px}
 #thanks-form .thanks-privacy{font-size:.76rem;color:#4a5847}
-#thanks-form button{justify-self:start;padding:10px 15px;min-height:44px;color:white;background:var(--ink);border-radius:5px}
-#thanks-form [role=status]:empty{display:none}
+#thanks-form button,.thanks-mail-action,.thanks-basic a{justify-self:start;padding:10px 15px;min-height:44px;color:white;background:var(--ink);border-radius:5px}
+#thanks-form [role=status]:empty,.thanks-note [hidden],#thanks-form[hidden]{display:none}
+.thanks-mail,.thanks-basic{display:grid;gap:9px;justify-items:start}.thanks-basic{padding:16px 20px;font-size:.86rem}.thanks-mail-action,.thanks-basic a{display:inline-flex;align-items:center;font-size:.85rem;text-decoration:none}.thanks-mail small{color:#4a5847;overflow-wrap:anywhere;user-select:all}
 @media(min-width:801px){.travel-films{margin-top:-38px}.product-continuum .product-window{margin-bottom:0}}
 @media(max-width:650px){.clip{flex-basis:82%;aspect-ratio:4/5}.clip>img{object-position:center 40%}.travel-films .latest-vlogs .vlog-latest-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.travel-films .latest-vlogs .vlog-latest-item{min-width:0;flex:0 0 90%;scroll-snap-align:start}.popular-vlogs .vlog-latest-list{grid-template-columns:1fr}.product-continuum{display:flex}.product-continuum .product-info h3{font-size:2.4rem}.continuum-spotlight{width:100%}}
 @media(prefers-reduced-motion:no-preference){html:not(.motion-paused) .clip>img{transition:transform .6s var(--ease)}html:not(.motion-paused) .clip:hover>img{transform:scale(1.035)}}
