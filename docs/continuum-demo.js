@@ -59,6 +59,19 @@ if (root) {
       return row;
     });
   }
+  const expandedPhoneGoals = new WeakSet();
+  function phoneSteps(steps) {
+    const list = el('ul',undefined,'phone-steps');
+    for (const step of steps) {
+      const item = el('li');
+      const label = el('span',step.title);
+      const done = leaves([step]).every(child=>child.done);
+      item.append(el('span',done?'✓':'○','step-symbol'),label);
+      if (step.children.length) item.append(phoneSteps(step.children));
+      list.append(item);
+    }
+    return list;
+  }
   function renderPhone(){
     find('[data-phone-period]').textContent=periods[['day','year','life'].indexOf(period)];
     find('[data-phone]').replaceChildren(...goals[period].map((g,i)=>{
@@ -67,7 +80,17 @@ if (root) {
       const top=el('div',undefined,'phone-goal-title');top.append(cb,el('strong',g.title));row.append(top);
       row.append(el('small',[g.tag,g.date==='today'?t('Сегодня','Today'):t('Завтра','Tomorrow'),g.important?t('Важно','Important'):'',g.urgent?t('Срочно','Urgent'):''].filter(Boolean).join(' · ')));
       const meter=el('progress');meter.max=100;meter.value=g.pct;meter.setAttribute('aria-label',g.title);
-      row.append(meter,el('b',g.pct+'%'));return row;
+      row.append(meter,el('b',g.pct+'%'));
+      const detail=el('details',undefined,'phone-detail');
+      const leavesInGoal=leaves(g.steps);
+      const summary=el('summary',t('Шаги','Steps')+' · '+leavesInGoal.filter(step=>step.done).length+'/'+leavesInGoal.length);
+      detail.open=expandedPhoneGoals.has(g);
+      detail.addEventListener('toggle',()=>{
+        if(!detail.isConnected)return;
+        if(detail.open)expandedPhoneGoals.add(g);else expandedPhoneGoals.delete(g);
+      });
+      detail.append(summary,phoneSteps(g.steps));row.append(detail);
+      return row;
     }));
   }
   function render(){

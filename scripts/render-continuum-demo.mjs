@@ -21,8 +21,8 @@ export function renderDemo(en) {
   const options=periods.map(([key,ru,english])=>`<option value="${key}">${t(ru,english)}</option>`).join('');
   return `<section class="wrap lab" id="try" aria-labelledby="lab-title"><div class="lab-intro"><div><p class="kicker">Continuum / ${t('Интерактивное демо','Interactive demo')}</p><h2 id="lab-title">${t('Цель в ваших руках.','A goal in your hands.')}</h2></div><p>${t('Измените цель и посмотрите, как она выглядит на телефоне. Здесь всё происходит только в этой вкладке.','Edit a goal and see how it looks on the phone. This demo stays in this tab.')}</p></div>
   <div class="goal-workbench" data-goal-demo>
-   <div class="goal-desk"><div class="desk-top"><strong>${t('Мои цели','My goals')}</strong><select data-period aria-label="${t('Период целей','Goal horizon')}">${options}</select></div>
-    <div class="goal-picker" data-goal-picker></div>
+   <div class="goal-desk" id="goal-editor"><div class="desk-top"><strong>${t('Мои цели','My goals')}</strong><select data-period aria-label="${t('Период целей','Goal horizon')}">${options}</select></div>
+    <a class="device-jump" href="#phone-preview">${t('На экране телефона','View on the phone')} ↓</a><div class="goal-picker" data-goal-picker></div>
     <label class="goal-edit-label">${t('Название цели','Goal title')}<input data-title maxlength="95" autocomplete="off"></label>
     <div class="goal-progress"><label for="goal-pct">${t('Выполнено','Progress')}</label><output data-pct for="goal-pct"></output></div>
     <input id="goal-pct" data-range type="range" min="0" max="100" step="1" value="25">
@@ -32,7 +32,7 @@ export function renderDemo(en) {
     <div class="step-title"><h3>${t('Шаги','Steps')}</h3><button data-new-root type="button">＋ ${t('Добавить шаг','Add step')}</button></div><ul class="steps" data-steps></ul>
     <div class="day-award" data-award hidden role="status"><span>✦</span><div><strong data-award-title>${t('Все цели выполнены','All goals complete')}</strong><p data-award-text></p></div></div>
    </div>
-   <aside class="device-demo"><div class="device-frame"><div class="device-top"><b>Continuum</b><span>${t('Цели','Goals')}</span></div><p class="device-period" data-phone-period></p><div data-phone></div></div><p>${t('Мобильный вид · демо синхронизации','Mobile view · sync demo')}</p></aside>
+   <aside class="device-demo" id="phone-preview"><div class="device-frame"><div class="device-top"><b>Continuum</b><span>${t('Цели','Goals')}</span></div><p class="device-period" data-phone-period></p><div data-phone></div></div><p>${t('Мобильный вид · демо синхронизации','Mobile view · sync demo')}</p><a class="device-jump" href="#goal-editor">↑ ${t('К редактированию','Back to the editor')}</a></aside>
   </div></section>
   <section class="wrap studio"><div class="rhythm-card" id="rhythm"><div><p class="kicker">${t('Ритм дня','Day rhythm')}</p><h2>${t('Куда ушло время?','Where did the time go?')}</h2></div>
    <p class="rhythm-shift"><time>09:10</time> ${t('начало дня','day starts')} <span>—</span> <time>17:05</time> ${t('конец дня','day ends')}</p>

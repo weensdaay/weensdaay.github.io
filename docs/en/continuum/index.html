@@ -5,7 +5,7 @@
 <meta property="og:title" content="Continuum — a day in motion"><meta property="og:description" content="See goals, a radial calendar, finances, notes and English lessons in action. Download the public beta."><meta property="og:image" content="https://weensdaay.github.io/assets/continuum-film/calendar.jpg">
 <title>Continuum — a day in motion</title><link rel="canonical" href="https://weensdaay.github.io/en/continuum/">
 <link rel="alternate" hreflang="ru" href="https://weensdaay.github.io/continuum/"><link rel="alternate" hreflang="en" href="https://weensdaay.github.io/en/continuum/">
-<link rel="icon" href="/assets/continuum-film/icon.png"><link rel="stylesheet" href="/continuum.css?v=studio5"><script type="module" src="/continuum-film.js?v=studio5"></script><script type="module" src="/continuum-demo.js?v=studio5"></script></head>
+<link rel="icon" href="/assets/continuum-film/icon.png"><link rel="stylesheet" href="/continuum.css?v=studio6"><script type="module" src="/continuum-film.js?v=studio6"></script><script type="module" src="/continuum-demo.js?v=studio6"></script></head>
 <body><header class="wrap mast"><a class="wordmark" href="/en/#projects"><img src="/assets/continuum-film/icon.png" width="43" height="43" alt="">Continuum</a><nav><a href="#try">Try it</a><a href="#install">Download</a><a href="https://continuum-beta.weensdaay.chatgpt.site/feedback">Feedback</a><a class="lang" href="/continuum/" lang="ru">RU</a></nav></header>
 <main><section class="wrap hero"><div><p class="eyebrow"><i></i>Public beta <span>0.9.110</span></p><h1>A day in <em>motion.</em></h1></div>
 <div class="intro"><p>From the first goal to the last note. Watch a day unfold inside Continuum.</p><a class="primary" href="#film">Watch the film <span>↓</span></a><a class="text-link" href="https://continuum-beta.weensdaay.chatgpt.site/signin-with-chatgpt?return_to=%2F">Sign in to Continuum</a></div></section>
@@ -20,8 +20,8 @@
 </section>
 <section class="wrap lab" id="try" aria-labelledby="lab-title"><div class="lab-intro"><div><p class="kicker">Continuum / Interactive demo</p><h2 id="lab-title">A goal in your hands.</h2></div><p>Edit a goal and see how it looks on the phone. This demo stays in this tab.</p></div>
   <div class="goal-workbench" data-goal-demo>
-   <div class="goal-desk"><div class="desk-top"><strong>My goals</strong><select data-period aria-label="Goal horizon"><option value="day">Day</option><option value="year">Year</option><option value="life">Life</option></select></div>
-    <div class="goal-picker" data-goal-picker></div>
+   <div class="goal-desk" id="goal-editor"><div class="desk-top"><strong>My goals</strong><select data-period aria-label="Goal horizon"><option value="day">Day</option><option value="year">Year</option><option value="life">Life</option></select></div>
+    <a class="device-jump" href="#phone-preview">View on the phone ↓</a><div class="goal-picker" data-goal-picker></div>
     <label class="goal-edit-label">Goal title<input data-title maxlength="95" autocomplete="off"></label>
     <div class="goal-progress"><label for="goal-pct">Progress</label><output data-pct for="goal-pct"></output></div>
     <input id="goal-pct" data-range type="range" min="0" max="100" step="1" value="25">
@@ -31,7 +31,7 @@
     <div class="step-title"><h3>Steps</h3><button data-new-root type="button">＋ Add step</button></div><ul class="steps" data-steps></ul>
     <div class="day-award" data-award hidden role="status"><span>✦</span><div><strong data-award-title>All goals complete</strong><p data-award-text></p></div></div>
    </div>
-   <aside class="device-demo"><div class="device-frame"><div class="device-top"><b>Continuum</b><span>Goals</span></div><p class="device-period" data-phone-period></p><div data-phone></div></div><p>Mobile view · sync demo</p></aside>
+   <aside class="device-demo" id="phone-preview"><div class="device-frame"><div class="device-top"><b>Continuum</b><span>Goals</span></div><p class="device-period" data-phone-period></p><div data-phone></div></div><p>Mobile view · sync demo</p><a class="device-jump" href="#goal-editor">↑ Back to the editor</a></aside>
   </div></section>
   <section class="wrap studio"><div class="rhythm-card" id="rhythm"><div><p class="kicker">Day rhythm</p><h2>Where did the time go?</h2></div>
    <p class="rhythm-shift"><time>09:10</time> day starts <span>—</span> <time>17:05</time> day ends</p>
