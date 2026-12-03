@@ -65,3 +65,19 @@ test('ribbon includes every destination including email, albums and individual v
   assert.ok(ribbon.includes('mailto:'+config.contact.email));
   for(const project of ['The Hundred','Continuum','Bali Trips'])assert.ok(ribbon.includes(project));
 });
+
+test('both Continuum pages ship the complete local product film and current app mark', async () => {
+  const ids = ['calendar','overview','finance','notes','lesson','languages'];
+  for (const route of ['continuum','en/continuum']) {
+    const page = await fs.readFile(path.join(docs,route,'index.html'),'utf8');
+    assert.deepEqual([...page.matchAll(/<button type="button" data-scene="([a-z]+)"/g)].map(match => match[1]), ids);
+    assert.match(page, /href="\/assets\/continuum-film\/icon\.png"/);
+    assert.match(page, /media-src 'self'/);
+  }
+  for (const id of ids) {
+    for (const ext of ['mp4','jpg']) await fs.access(path.join(docs,'assets','continuum-film',id+'.'+ext));
+  }
+  assert.match(html,/data-chapter="trailer"/);
+  await fs.access(path.join(docs,'assets','continuum-film','trailer.mp4'));
+  assert.doesNotMatch(html,/class="demo-tasks"/);
+});

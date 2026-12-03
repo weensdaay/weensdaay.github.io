@@ -30,7 +30,7 @@ export function renderProjectShowcase({gallery,project,external,icon}) {
       </div>
       <div class="continuum-spotlight">
         <div class="continuum-screen"><img class="continuum-screen-still" src="./assets/products/continuum-calendar.webp" width="1120" height="720" loading="lazy" alt="Круговой календарь в Continuum"><video muted playsinline preload="none" aria-hidden="true"></video></div>
-        <div class="continuum-chapters" aria-label="Разделы Continuum">${[['calendar','Календарь'],['overview','Обзор'],['goals','Цели'],['finance','Финансы'],['diary','Дневник'],['books','Библиотека']].map(([key,title],i)=>`<button type="button" data-chapter="${key}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
+        <div class="continuum-chapters" aria-label="Разделы Continuum">${[['calendar','Календарь'],['overview','Обзор'],['goals','Цели'],['finance','Финансы'],['diary','Дневник'],['books','Библиотека'],['trailer','Трейлер']].map(([key,title],i)=>`<button type="button" data-chapter="${key}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
         <div class="continuum-view-info"><span>Continuum для Mac · демоданные</span><button type="button" data-preview-pause aria-pressed="false">Пауза</button></div>
       </div>
     </article>

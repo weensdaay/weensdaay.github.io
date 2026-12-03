@@ -4,7 +4,7 @@ export default {
   'Круговой календарь в Continuum':'The year wheel in Continuum',
   'Разделы Continuum':'Explore Continuum',
   'Continuum для Mac · демоданные':'Continuum for Mac · demo data',
-  'Календарь':'Calendar', 'Обзор':'Overview', 'Цели':'Goals', 'Финансы':'Finance', 'Дневник':'Journal', 'Библиотека':'Library', 'Пауза':'Pause',
+  'Трейлер':'Trailer', 'Календарь':'Calendar', 'Обзор':'Overview', 'Цели':'Goals', 'Финансы':'Finance', 'Дневник':'Journal', 'Библиотека':'Library', 'Пауза':'Pause',
 
   'Путешествия ':'Travels ',
   'в кадре.':'on film.',

@@ -173,7 +173,7 @@ for (const language of ['ru','en']) {
   await fs.writeFile(path.join(betaDirectory, 'index.html'), renderContinuum(language, config));
 }
 await fs.writeFile(path.join(output,'stats.json'),JSON.stringify(stats)+'\n');
-await Promise.all(['styles.css','continuum.css','app.js','thanks.js','continuum-showcase.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
+await Promise.all(['styles.css','continuum.css','continuum-film.js','app.js','thanks.js','continuum-showcase.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
 await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true});
 await fs.writeFile(path.join(output,'.nojekyll'),'');
 if (!independentBaliApp) await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
