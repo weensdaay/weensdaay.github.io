@@ -67,17 +67,47 @@ test('ribbon includes every destination including email, albums and individual v
 });
 
 test('both Continuum pages ship the complete local product film and current app mark', async () => {
-  const ids = ['calendar','overview','finance','notes','lesson','languages'];
+  const ids = ['calendar','overview','customize','progress','rhythm','phone','finance','diary','books','notes','lesson','languages','models'];
   for (const route of ['continuum','en/continuum']) {
     const page = await fs.readFile(path.join(docs,route,'index.html'),'utf8');
-    assert.deepEqual([...page.matchAll(/<button type="button" data-scene="([a-z]+)"/g)].map(match => match[1]), ids);
+    assert.deepEqual([...page.matchAll(/<button type="button" data-scene="([a-z]+)"/g)].map(match => match[1]), ['trailer',...ids]);
     assert.match(page, /href="\/assets\/continuum-film\/icon\.png"/);
     assert.match(page, /media-src 'self'/);
   }
   for (const id of ids) {
-    for (const ext of ['mp4','jpg']) await fs.access(path.join(docs,'assets','continuum-film',id+'.'+ext));
+    const product = ['diary','books'].includes(id);
+    for (const ext of ['mp4',product?'webp':'jpg']) {
+      const filename = product?'products/continuum-'+id:'continuum-film/'+id;
+      await fs.access(path.join(docs,'assets',filename+'.'+ext));
+    }
   }
   assert.match(html,/data-chapter="trailer"/);
   await fs.access(path.join(docs,'assets','continuum-film','trailer.mp4'));
   assert.doesNotMatch(html,/class="demo-tasks"/);
+});
+
+
+test('the bilingual Day rhythm timeline accounts for every working minute and break in the film', async () => {
+  for (const route of ['continuum','en/continuum']) {
+    const page = await fs.readFile(path.join(docs,route,'index.html'),'utf8');
+    const toMinutes = time => Number(time.slice(0,2))*60+Number(time.slice(3));
+    const rows = [...page.matchAll(/data-kind="([a-z]+)" data-start="([0-9:]+)" data-end="([0-9:]+)"/g)];
+    assert.equal(rows[0][2],'09:10');
+    assert.equal(rows.at(-1)[3],'17:05');
+    let worked = 0, breaks = 0;
+    const goals = new Set();
+    for (const [i,[,kind,start,end]] of rows.entries()) {
+      if (i) assert.equal(start,rows[i-1][3]);
+      const minutes = toMinutes(end)-toMinutes(start);
+      assert.ok(minutes>0);
+      if (kind==='break') breaks+=minutes;
+      else {
+        worked+=minutes;
+        if (kind!=='other') goals.add(kind);
+      }
+    }
+    assert.deepEqual([worked,breaks,goals.size],[420,55,4]);
+    assert.match(page,/data-work-total>7:00/);
+    assert.match(page,/href="#rhythm"/);
+  }
 });

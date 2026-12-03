@@ -21,18 +21,13 @@ export function renderProjectShowcase({gallery,project,external,icon}) {
   const action = (key,title,description,cta) => `<div class="product-info"><h3>${project(key,title)}</h3><p>${description}</p><${config.projects[key]?'a':'button'} class="product-cta" ${config.projects[key]?external(config.projects[key]):`type="button" data-soon="${title}"`}>${cta}<span aria-hidden="true">↗</span></${config.projects[key]?'a':'button'}></div>`;
   return `<div class="product-showcase">
     <article class="product-card product-continuum reveal" id="continuum">
-      ${label('01','ЦЕЛИ И ФОКУС','Публичная бета')}
-      <div class="continuum-identity">
-        <div class="continuum-field" aria-hidden="true"><img src="./assets/products/continuum-live-field-still.webp" width="192" height="192" alt="" loading="lazy"><canvas width="192" height="192"></canvas></div>
-        <div class="continuum-name"><img src="./assets/continuum-logo.webp" width="48" height="48" alt="" loading="lazy"><h3>Continuum</h3></div>
-        <p>От планов на год до записи в дневнике. Всё, к чему хочется вернуться, в одном месте.</p>
-        <a class="product-cta" ${external(config.projects.continuum)}>Открыть Continuum <span aria-hidden="true">↗</span></a>
-      </div>
+      <header class="continuum-heading"><div class="continuum-name"><img src="./assets/continuum-logo.webp" width="48" height="48" alt="" loading="lazy"><h3>Continuum</h3></div><span class="product-status">Публичная бета</span></header>
       <div class="continuum-spotlight">
-        <div class="continuum-screen"><img class="continuum-screen-still" src="./assets/products/continuum-calendar.webp" width="1120" height="720" loading="lazy" alt="Круговой календарь в Continuum"><video muted playsinline preload="none" aria-hidden="true"></video></div>
-        <div class="continuum-chapters" aria-label="Разделы Continuum">${[['calendar','Календарь'],['overview','Обзор'],['goals','Цели'],['finance','Финансы'],['diary','Дневник'],['books','Библиотека'],['trailer','Трейлер']].map(([key,title],i)=>`<button type="button" data-chapter="${key}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
-        <div class="continuum-view-info"><span>Continuum для Mac · демоданные</span><button type="button" data-preview-pause aria-pressed="false">Пауза</button></div>
+        <div class="continuum-screen"><img class="continuum-screen-still" src="./assets/continuum-film/calendar.jpg" width="1440" height="810" loading="lazy" alt="Круговой календарь в Continuum"><video muted playsinline preload="none" aria-hidden="true"></video><button class="cinema-expand" type="button" data-expand hidden aria-label="На весь экран">⛶</button></div>
+        <div class="continuum-chapters" role="group" aria-label="Разделы Continuum">${[['calendar','Календарь'],['customize','Редактор цели'],['progress','Прогресс дня'],['rhythm','Ритм дня'],['phone','На телефоне'],['finance','Финансы'],['diary','Дневник'],['books','Библиотека'],['trailer','Трейлер']].map(([key,title],i)=>`<button type="button" data-chapter="${key}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
+        <div class="continuum-view-info"><span>Continuum · демоданные</span><button type="button" data-preview-pause aria-pressed="false">Пауза</button></div>
       </div>
+      <a class="product-cta continuum-open" ${external(config.projects.continuum)}>Открыть Continuum <span aria-hidden="true">↗</span></a>
     </article>
     <article class="product-card product-bali reveal" id="bali-trips">
       ${label('02','ПУТЕШЕСТВИЯ','Готовим запуск')}

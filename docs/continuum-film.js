@@ -38,17 +38,17 @@ function select(index, play) {
   outro.hidden = true;
   toggle.hidden = false;
   screen.dataset.scene = id;
+  theatre.querySelector('[data-day-link]').hidden = id !== 'rhythm';
   heading.textContent = button.dataset.heading;
   copy.textContent = button.dataset.copy;
   chapters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
   const rail = button.parentElement;
-  rail.scrollTo({left:button.offsetLeft - rail.offsetLeft - (rail.clientWidth - button.clientWidth)/2,behavior:reduced.matches?'instant':'smooth'});
-  video.poster = '/assets/continuum-film/' + id + '.jpg';
-  video.src = '/assets/continuum-film/' + id + '.mp4';
+  if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({left:rail.scrollLeft+button.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-button.clientWidth)/2,behavior:reduced.matches?'instant':'smooth'});
+  const media = button.dataset.media || '/assets/continuum-film/trailer';
+  video.poster = media + '.' + (button.dataset.posterExt || 'jpg');
+  video.src = media + '.mp4';
   video.setAttribute('aria-label', button.dataset.heading);
-  theatre.classList.remove('is-changing');
-  void theatre.offsetWidth;
-  theatre.classList.add('is-changing');
+  if (!reduced.matches) video.animate([{opacity:.55},{opacity:1}],{duration:220,easing:'ease-out'});
   syncControl();
   playIfVisible();
 }
@@ -61,7 +61,7 @@ video.addEventListener('click', () => toggle.click());
 video.addEventListener('play', syncControl);
 video.addEventListener('pause', syncControl);
 video.addEventListener('ended', () => {
-  if (current + 1 < chapters.length) select(current + 1, true);
+  if (current !== 0 && current + 1 < chapters.length) select(current + 1, true);
   else {
     wantsPlayback = false;
     outro.hidden = false;
@@ -80,7 +80,21 @@ video.addEventListener('error', () => {
   syncControl();
   copy.textContent = en ? 'Video unavailable. Select another chapter or try again.' : 'Видео не загрузилось. Выберите сцену ещё раз.';
 });
+const fullscreen=screen.querySelector('[data-movie-full]');
+if (screen.requestFullscreen || video.webkitEnterFullscreen) {
+  fullscreen.hidden=false;
+  fullscreen.addEventListener('click',()=>{
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    else if(screen.requestFullscreen)screen.requestFullscreen().catch(()=>{});
+    else video.webkitEnterFullscreen();
+  });
+}
+document.querySelector('a[href="#film"]')?.addEventListener('click',()=>select(0,true));
 video.controls = false;
 toggle.hidden = false;
 syncControl();
 new IntersectionObserver(([entry]) => {visible = entry.isIntersecting;visibilityChanged();},{threshold:0.18}).observe(screen);
+
+const requestedScene = new URLSearchParams(location.search).get('scene');
+const requestedIndex = chapters.findIndex(b => b.dataset.scene === requestedScene);
+if (requestedIndex > 0) select(requestedIndex, wantsPlayback);

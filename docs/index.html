@@ -26,11 +26,11 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/portrait.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="/styles.css?v=studio5">
   <script src="./locale.js" defer></script>
   <script src="./app.js" defer></script>
-  <script src="/continuum-showcase.js?v=film-2" type="module"></script>
-  <script src="./thanks.js" type="module"></script>
+  <script src="/continuum-showcase.js?v=studio-5" type="module"></script>
+  <script src="/thanks.js?v=studio5" type="module"></script>
   <script src="./vlogs.js" type="module"></script>
   <script src="./stats.js" type="module"></script>
   <script src="./analytics.js" type="module"></script>
@@ -284,18 +284,13 @@
       <div class="section-heading reveal"><span class="eyebrow">03 / ИДЕИ СТАНОВЯТСЯ РЕАЛЬНЫМИ</span><h2 id="projects-title">За пределами<br><span class="muted">контента.</span></h2><p>То, что хочется не только рассказать.<br>Но и сделать.</p></div>
       <div class="product-showcase">
     <article class="product-card product-continuum reveal" id="continuum">
-      <div class="product-meta"><span>01 / ЦЕЛИ И ФОКУС</span><span class="product-status">Публичная бета</span></div>
-      <div class="continuum-identity">
-        <div class="continuum-field" aria-hidden="true"><img src="./assets/products/continuum-live-field-still.webp" width="192" height="192" alt="" loading="lazy"><canvas width="192" height="192"></canvas></div>
-        <div class="continuum-name"><img src="./assets/continuum-logo.webp" width="48" height="48" alt="" loading="lazy"><h3>Continuum</h3></div>
-        <p>От планов на год до записи в дневнике. Всё, к чему хочется вернуться, в одном месте.</p>
-        <a class="product-cta" href="https://weensdaay.github.io/continuum/" target="_blank" rel="noopener noreferrer" data-track="project-continuum">Открыть Continuum <span aria-hidden="true">↗</span></a>
-      </div>
+      <header class="continuum-heading"><div class="continuum-name"><img src="./assets/continuum-logo.webp" width="48" height="48" alt="" loading="lazy"><h3>Continuum</h3></div><span class="product-status">Публичная бета</span></header>
       <div class="continuum-spotlight">
-        <div class="continuum-screen"><img class="continuum-screen-still" src="./assets/products/continuum-calendar.webp" width="1120" height="720" loading="lazy" alt="Круговой календарь в Continuum"><video muted playsinline preload="none" aria-hidden="true"></video></div>
-        <div class="continuum-chapters" aria-label="Разделы Continuum"><button type="button" data-chapter="calendar" aria-pressed="true">Календарь</button><button type="button" data-chapter="overview" aria-pressed="false">Обзор</button><button type="button" data-chapter="goals" aria-pressed="false">Цели</button><button type="button" data-chapter="finance" aria-pressed="false">Финансы</button><button type="button" data-chapter="diary" aria-pressed="false">Дневник</button><button type="button" data-chapter="books" aria-pressed="false">Библиотека</button><button type="button" data-chapter="trailer" aria-pressed="false">Трейлер</button></div>
-        <div class="continuum-view-info"><span>Continuum для Mac · демоданные</span><button type="button" data-preview-pause aria-pressed="false">Пауза</button></div>
+        <div class="continuum-screen"><img class="continuum-screen-still" src="./assets/continuum-film/calendar.jpg" width="1440" height="810" loading="lazy" alt="Круговой календарь в Continuum"><video muted playsinline preload="none" aria-hidden="true"></video><button class="cinema-expand" type="button" data-expand hidden aria-label="На весь экран">⛶</button></div>
+        <div class="continuum-chapters" role="group" aria-label="Разделы Continuum"><button type="button" data-chapter="calendar" aria-pressed="true">Календарь</button><button type="button" data-chapter="customize" aria-pressed="false">Редактор цели</button><button type="button" data-chapter="progress" aria-pressed="false">Прогресс дня</button><button type="button" data-chapter="rhythm" aria-pressed="false">Ритм дня</button><button type="button" data-chapter="phone" aria-pressed="false">На телефоне</button><button type="button" data-chapter="finance" aria-pressed="false">Финансы</button><button type="button" data-chapter="diary" aria-pressed="false">Дневник</button><button type="button" data-chapter="books" aria-pressed="false">Библиотека</button><button type="button" data-chapter="trailer" aria-pressed="false">Трейлер</button></div>
+        <div class="continuum-view-info"><span>Continuum · демоданные</span><button type="button" data-preview-pause aria-pressed="false">Пауза</button></div>
       </div>
+      <a class="product-cta continuum-open" href="https://weensdaay.github.io/continuum/" target="_blank" rel="noopener noreferrer" data-track="project-continuum">Открыть Continuum <span aria-hidden="true">↗</span></a>
     </article>
     <article class="product-card product-bali reveal" id="bali-trips">
       <div class="product-meta"><span>02 / ПУТЕШЕСТВИЯ</span><span class="product-status">Готовим запуск</span></div>

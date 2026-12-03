@@ -58,6 +58,9 @@ if (form) {
   }
   transfer.addEventListener('toggle', checkAvailability);
   box.addEventListener('toggle', checkAvailability);
+  const openLinkedForm = () => { if (location.hash === '#thanks') box.open = true; };
+  openLinkedForm();
+  window.addEventListener('hashchange', openLinkedForm);
   checkAvailability();
   let lastData, requestID, pending = false;
   function validContact() {

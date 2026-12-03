@@ -6,14 +6,18 @@ if(card) {
   const pauseButton=card.querySelector('[data-preview-pause]');
   const screen=card.querySelector('.continuum-screen');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const allowed=new Set(['calendar','overview','goals','finance','diary','books','trailer']);
-  const asset=(name,extension)=>{
-    if(name==='trailer')return new URL(extension==='mp4'?'./assets/continuum-film/trailer.mp4':'./assets/continuum-film/calendar.jpg',import.meta.url).href;
+  const filmScenes = new Set(['calendar','customize','progress','rhythm','phone','finance','trailer']);
+  const allowed = new Set([...filmScenes,'diary','books']);
+  const asset = (name,extension) => {
+    if (filmScenes.has(name)) {
+      const file = name;
+      return new URL('./assets/continuum-film/'+file+'.'+(extension==='mp4'?'mp4':'jpg'),import.meta.url).href;
+    }
     return new URL('./assets/products/continuum-'+name+'.'+extension,import.meta.url).href;
   };
   const english=document.documentElement.lang==='en';
   let index=0, visible=false, paused=false, userSelected=false;
-  function motionAllowed(){return !reduced.matches&&!document.documentElement.classList.contains('motion-paused')}
+  function motionAllowed(){return !reduced.matches&&!navigator.connection?.saveData&&!document.documentElement.classList.contains('motion-paused')}
   function sync() {
     const key=buttons[index].dataset.chapter;
     if(!allowed.has(key))return;
@@ -30,6 +34,9 @@ if(card) {
     still.src=asset(key,'webp');
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
     still.alt=buttons[next].textContent.trim()+' · Continuum';
+    card.querySelector('.continuum-view-info span').textContent = key === 'rhythm'
+      ? (english ? 'Demo day · 7h of work, 55m of breaks' : 'Демодень · 7 ч работы, 55 мин перерывов')
+      : (english ? 'Continuum · demo data' : 'Continuum · демоданные');
     if (manual && key === 'trailer') {
       paused = false;
       pauseButton.setAttribute('aria-pressed','false');
@@ -54,11 +61,13 @@ if(card) {
   observer.observe(screen);
   document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-  const canvas=card.querySelector('.continuum-field canvas');
-  let mounting,fieldVisible=false;
-  new IntersectionObserver(([entry])=>{
-    fieldVisible=entry.isIntersecting;
-    if(fieldVisible&&!mounting)mounting=import('./continuum-field.js').then(m=>m.mountField(canvas)).catch(()=>null);
-    mounting?.then(setVisible=>setVisible?.(fieldVisible));
-  }).observe(canvas);
+  const expand = screen.querySelector('[data-expand]');
+  if (screen.requestFullscreen || video.webkitEnterFullscreen) {
+    expand.hidden = false;
+    expand.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+      else if (screen.requestFullscreen) screen.requestFullscreen().catch(()=>{});
+      else video.webkitEnterFullscreen();
+    });
+  }
 }

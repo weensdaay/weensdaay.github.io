@@ -1,9 +1,11 @@
 // Replay Continuum's selected Live Field frames. The expensive 3D baking happens offline.
-export async function mountField(canvas) {
+export async function mountField(canvas, initial = 'live-field') {
+  const presets = new Set(['live-field','pearl','tesseract']);
+  if (!presets.has(initial)) return null;
   const gl = canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,depth:false,stencil:false});
   if (!gl) return null;
   const atlas = new Image();
-  atlas.src = new URL('./assets/products/continuum-live-field.webp',import.meta.url).href;
+  atlas.src = new URL('./assets/products/continuum-'+initial+'.webp',import.meta.url).href;
   await atlas.decode();
   const vertex = 'attribute vec2 a_p; varying vec2 v_uv; void main(){v_uv=a_p;gl_Position=vec4(a_p,0.,1.);}';
   const fragment = `precision highp float;varying vec2 v_uv;uniform sampler2D u_atlas;uniform vec2 u_grid,u_atlasSize,u_pointer;uniform vec3 u_dotColor;uniform float u_first,u_second,u_blend,u_opacity,u_softness,u_pull,u_hole,u_centerDot,u_fade,u_pulse,u_centerSize,u_edgeRounding,u_edgeFade;uniform vec2 u_resolution;
@@ -70,7 +72,23 @@ void main(){vec2 uv=v_uv*.5+.5,p=uv-.5;vec2 delta=u_pointer-p;float anchor=smoot
     previous=0;frame=0;
     if(visible && !document.hidden) draw(performance.now());
   }
+  let drag=null;
+  function turn(delta) { phase=(phase+delta+1)%1; if(!frame)sync(); }
+  canvas.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;
+    drag={id:event.pointerId,x:event.clientX};canvas.setPointerCapture(event.pointerId);
+  });
+  const endDrag=()=>{drag=null;};
+  canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+  canvas.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();turn(event.key==='ArrowLeft'?-.035:.035);
+  });
   canvas.addEventListener('pointermove',event=>{
+    if(drag?.id===event.pointerId){
+      turn((event.clientX-drag.x)/Math.max(1,canvas.clientWidth)*.7);
+      drag.x=event.clientX;
+    }
     const rect=canvas.getBoundingClientRect(),px=(event.clientX-rect.left)/rect.width*2-1,py=1-(event.clientY-rect.top)/rect.height*2;
     const length=Math.max(1,Math.hypot(px,py));tx=px/length;ty=py/length;
   },{passive:true});
@@ -79,5 +97,17 @@ void main(){vec2 uv=v_uv*.5+.5,p=uv-.5;vec2 delta=u_pointer-p;float anchor=smoot
   reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   new ResizeObserver(sync).observe(canvas);
-  return value=>{visible=value;sync()};
+  let generation=0;
+  async function select(preset) {
+    if(!presets.has(preset))return;
+    const revision=++generation, texture=new Image();
+    texture.src=new URL('./assets/products/continuum-'+preset+'.webp',import.meta.url).href;
+    await texture.decode();
+    if(generation!==revision || gl.isContextLost())return;
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,texture);
+    gl.uniform2f(uniform('atlasSize'),texture.width,texture.height);
+    phase=0;canvas.dataset.preset=preset;sync();
+  }
+  canvas.dataset.preset=initial;
+  return {setVisible(value){visible=value;sync();},select};
 }

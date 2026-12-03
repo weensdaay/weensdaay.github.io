@@ -248,8 +248,15 @@
     };
     measure();
     if ('ResizeObserver' in window) new ResizeObserver(measure).observe(group);
-    if ('IntersectionObserver' in window) new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;},{threshold:0}).observe(ribbon);
+    let ticker=0;
+    function scheduleRibbon(){
+      if(ticker)cancelAnimationFrame(ticker);
+      ticker=0;last=0;
+      if(visible && !document.hidden)ticker=requestAnimationFrame(tick);
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;scheduleRibbon();},{threshold:0}).observe(ribbon);
     else visible=true;
+    document.addEventListener('visibilitychange',scheduleRibbon);
     const hold = () => { holdUntil = performance.now() + 4000; };
     ribbon.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse') hover=true;});
     ribbon.addEventListener('pointerleave',()=>{hover=false;});
@@ -288,9 +295,9 @@
         floatPosition = (floatPosition ?? ribbon.scrollLeft) + delta*.027;
         ribbon.scrollLeft=floatPosition;
       } else floatPosition=null;
-      requestAnimationFrame(tick);
+      if(visible && !document.hidden)ticker=requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
+    scheduleRibbon();
   }
 
   // Pause decorative loops in background tabs without storing a preference.
