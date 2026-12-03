@@ -1,3 +1,5 @@
+import release from '../continuum-downloads.mjs';
+
 const webOrigin = 'https://continuum-beta.weensdaay.chatgpt.site';
 
 export function renderContinuum(language, site) {
@@ -9,15 +11,19 @@ export function renderContinuum(language, site) {
   const description = t('Откройте Continuum в браузере и помогите сделать его лучше.', 'Try Continuum in your browser and help shape the next release.');
   const action = t('Открыть веб-бету', 'Open web beta');
   const feedback = t('Оставить отзыв', 'Leave feedback');
+  const releaseUrl = 'https://github.com/weensdaay/weensdaay.github.io/releases/tag/' + release.tag;
+  const assetUrl = 'https://github.com/weensdaay/weensdaay.github.io/releases/download/' + release.tag + '/';
+  const available = release.android.length + release.mac.length + release.windows.length > 0;
   const features = [
     ['◉', t('Планы на любой срок', 'Plans at every scale'), t('День, неделя, месяц или год. Разбейте большую цель на шаги и отмечайте прогресс по мере работы.', 'From today to this year. Break a big goal into steps and see your progress as you go.')],
     ['✳', t('Дневник и календарь', 'Journal and calendar'), t('Записывайте события и возвращайтесь к ним через календарь с месяцами, неделями и днями.', 'Capture what happened and come back to it through months, weeks and days on the calendar.')],
     ['↗', t('Деньги и идеи', 'Money and ideas'), t('Ведите расходы и доходы, сохраняйте заметки и держите список книг под рукой.', 'Track income and spending, save your notes and keep your reading list nearby.')],
   ];
   const devices = [
-    ['Android', t('Откройте веб-бету в Chrome. В меню браузера выберите «Установить» или «Добавить на главный экран».', 'Open the web beta in Chrome, then choose Install or Add to Home screen from the browser menu.')],
-    ['iPhone', t('Откройте веб-бету в Safari. Нажмите «Поделиться», затем «На экран Домой».', 'Open the web beta in Safari. Choose Share, then Add to Home Screen.')],
-    ['Windows / macOS / Linux', t('Веб-бета работает в браузере. Chrome и Edge могут открыть её как отдельное приложение.', 'Use the web beta in your browser. Chrome and Edge can also open it as a separate app.')],
+    ['Android', t('Откройте веб-бету в Chrome. В меню браузера выберите «Установить» или «Добавить на главный экран».', 'Open the web beta in Chrome, then choose Install or Add to Home screen from the browser menu.'), release.android],
+    ['Windows', release.windows.length ? t('Приложение для Windows 10 и 11 на ПК с процессором x64.', 'For x64 PCs running Windows 10 or 11.') : t('Установщик проходит проверку. Веб-бета открывается в браузере.', 'The standalone installer is being tested. The web beta is available now.'), release.windows],
+    ['macOS', t('Сборки для Apple Silicon и Intel. Для пакетов использована локальная подпись.', 'Apple Silicon and Intel builds with local signing.'), release.mac],
+    ['iPhone', t('Откройте веб-бету в Safari. Нажмите «Поделиться», затем «На экран Домой».', 'Open the web beta in Safari. Choose Share, then Add to Home Screen.'), []],
   ];
 
   return `<!doctype html>
@@ -54,7 +60,7 @@ export function renderContinuum(language, site) {
         <p class="c-lede">${t('Планы, дневник и деньги<br>в одном месте.', 'Plans, a journal and money<br>in one place.')}</p>
         <div class="c-actions">
           <a class="c-button c-button--primary" href="${webOrigin}/">${action}<span aria-hidden="true">↗</span></a>
-          <a class="c-button c-button--ghost" href="#install">${t('Как установить', 'How to install')}<span aria-hidden="true">↓</span></a>
+          <a class="c-button c-button--ghost" href="#install">${available ? t('Скачать', 'Download') : t('Как установить', 'How to install')}<span aria-hidden="true">↓</span></a>
         </div>
         <p class="c-hero-detail">${t('Вход через ChatGPT. У каждого тестировщика своё пространство.', 'Sign in with ChatGPT. Every tester gets a separate workspace.')}</p>
       </div>
@@ -63,11 +69,16 @@ export function renderContinuum(language, site) {
       ${features.map(([glyph, heading, detail]) => `<article><span class="c-feature-glyph" aria-hidden="true">${glyph}</span><h2>${heading}</h2><p>${detail}</p></article>`).join('')}
     </section>
     <section id="install" class="c-width c-section">
-      <div class="c-section-heading"><h2>${t('Установить', 'Install')}</h2><p>${t('Браузерная версия устанавливается на домашний экран. Отдельные установщики появятся после проверки.', 'Install the web app on your home screen. Standalone downloads will appear as they pass testing.')}</p></div>
+      <div class="c-section-heading"><h2>${t('Установить', 'Install')}</h2><p>${available ? t('Выберите свою платформу. Веб-бету можно установить через браузер.', 'Choose your platform. You can also install the web beta from your browser.') : t('Браузерная версия устанавливается на домашний экран. Отдельные установщики появятся после проверки.', 'Install the web app on your home screen. Standalone downloads will appear as they pass testing.')}</p></div>
       <div class="c-install-list">
-        ${devices.map(([heading, detail]) => `<article><h3>${heading}</h3><p>${detail}</p><a href="${webOrigin}/">${action} ↗</a></article>`).join('')}
+        ${devices.map(([heading, detail, files]) => `<article><h3>${heading}</h3><p>${detail}</p>
+          <div class="c-install-actions">
+            ${files.map(file => `<a class="c-install-download" href="${assetUrl}${file.name}">${en ? file.en : file.ru} ↓</a>`).join('')}
+            <a href="${webOrigin}/">${action} ↗</a>
+          </div></article>`).join('')}
       </div>
     </section>
+    ${release.checksums ? `<div class="c-width c-release-links"><a href="${releaseUrl}">${t('Пререлиз и примечания', 'Prerelease notes')} ↗</a><a href="${assetUrl}SHA256SUMS.txt">SHA-256 ↓</a></div>` : ''}
     <section class="c-width c-feedback">
       <div><h2>${t('Помогите улучшить Continuum', 'Help improve Continuum')}</h2><p>${t('Поставьте оценку от 1 до 5 и расскажите, чего вам не хватило.', 'Rate it from 1 to 5 and tell us what you would change.')}</p></div>
       <a class="c-button c-button--ghost" href="${webOrigin}/feedback">${feedback}<span aria-hidden="true">↗</span></a>
@@ -75,5 +86,5 @@ export function renderContinuum(language, site) {
   </main>
   <footer class="c-width c-footer"><a href="${home}#projects">← WENSDAY</a><span>Continuum Beta</span></footer>
 </body>
-</html>`;
+</html>`.replace(/[ \t]+$/gm, '');
 }

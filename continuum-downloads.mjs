@@ -1,0 +1,12 @@
+export default {
+  tag: 'continuum-v0.9.110-beta.1',
+  android: [
+    { name: 'Continuum-Beta-Android.apk', ru: 'Скачать APK', en: 'Download APK' },
+  ],
+  mac: [
+    { name: 'Continuum-Beta-Mac-arm64.zip', ru: 'Apple Silicon', en: 'Apple Silicon' },
+    { name: 'Continuum-Beta-Mac-x64.zip', ru: 'Intel', en: 'Intel' },
+  ],
+  windows: [],
+  checksums: true,
+};
