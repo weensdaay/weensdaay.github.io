@@ -172,7 +172,7 @@ export default {
   'Из одной картинки — иконки для macOS, iPhone, Android и Windows. Настрой, примерь в интерфейсе и экспортируй.':'One image becomes app icons for macOS, iPhone, Android and Windows. Adjust, preview in context and export.',
   'Открыть студию иконок':'Open the icon studio', 'Web-редактор · без регистрации':'Web editor · no signup',
   'От сегодняшнего шага до большой цели. День, неделя и планы на жизнь — в одном спокойном пространстве.':'From today’s next step to your biggest goal. Days, weeks and a lifetime of plans in one calm space.',
-  'Открыть Continuum':'Open Continuum', 'Личное пространство · вход через ChatGPT':'Private workspace · sign in with ChatGPT',
+  'Открыть Continuum':'Open Continuum', 'Веб-версия · вход через ChatGPT':'Web app · sign in with ChatGPT', 'Публичная бета':'Public beta',
   'Шлем как личное высказывание. Ручная роспись, характер и свобода быть собой.':'A helmet as a personal statement. Hand-painted character and the freedom to be yourself.',
   'Новая история на подходе':'A new story is on its way', 'Авторский проект · искусство вне экрана':'An original project · art beyond the screen',
   '01 · Найти своё направление':'01 · Find your direction', '02 · Выбрать маршрут':'02 · Choose a route',

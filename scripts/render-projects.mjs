@@ -20,23 +20,23 @@ export function renderProjectShowcase({gallery,project,external,icon}) {
   const label = (number,type,status) => `<div class="product-meta"><span>${number} / ${type}</span><span class="product-status">${status}</span></div>`;
   const action = (key,title,description,cta) => `<div class="product-info"><h3>${project(key,title)}</h3><p>${description}</p><${config.projects[key]?'a':'button'} class="product-cta" ${config.projects[key]?external(config.projects[key]):`type="button" data-soon="${title}"`}>${cta}<span aria-hidden="true">↗</span></${config.projects[key]?'a':'button'}></div>`;
   return `<div class="product-showcase">
+    <article class="product-card product-continuum reveal" id="continuum">
+      ${label('01','ЦЕЛИ И ФОКУС','Публичная бета')}
+      ${frame('Continuum',continuumDemo(icon))}
+      ${action('continuum','Continuum','От сегодняшнего шага до большой цели. День, неделя и планы на жизнь — в одном спокойном пространстве.','Открыть Continuum')}
+      <span class="product-footnote">Веб-версия · вход через ChatGPT</span>
+    </article>
     <article class="product-card product-bali reveal" id="bali-trips">
-      ${label('01','ПУТЕШЕСТВИЯ','Готовим запуск')}
+      ${label('02','ПУТЕШЕСТВИЯ','Готовим запуск')}
       ${frame('Bali Trips',gallery(baliScreens.map(item=>({...item,url:config.projects.bali})),{label:'Знакомство с Bali Trips',classes:'product-gallery',interval:5800}))}
       ${action('bali','Bali Trips','Твой гид по Бали и соседним островам. Выбери маршрут, посмотри остановки на карте и сохрани план поездки.','Посмотреть проект')}
       <span class="product-footnote">Превью прототипа · <a href="./assets/products/bali-credits.txt">Фото и карта: источники</a></span>
     </article>
     <article class="product-card product-iconbeast reveal" id="iconbeast">
-      ${label('02','ИНСТРУМЕНТЫ ДЛЯ ТВОРЧЕСТВА','Уже можно попробовать')}
+      ${label('03','ИНСТРУМЕНТЫ ДЛЯ ТВОРЧЕСТВА','Уже можно попробовать')}
       ${frame('IconBeast',gallery(iconScreens.map(item=>({...item,url:config.projects.iconbeast})),{label:'Внутри IconBeast',classes:'product-gallery product-editor-gallery',interval:6600}))}
       ${action('iconbeast','IconBeast','Из одной картинки — иконки для macOS, iPhone, Android и Windows. Настрой, примерь в интерфейсе и экспортируй.','Открыть студию иконок')}
       <span class="product-footnote">Web-редактор · без регистрации</span>
-    </article>
-    <article class="product-card product-continuum reveal" id="continuum">
-      ${label('03','ЦЕЛИ И ФОКУС','Mac + Web')}
-      ${frame('Continuum',continuumDemo(icon))}
-      ${action('continuum','Continuum','От сегодняшнего шага до большой цели. День, неделя и планы на жизнь — в одном спокойном пространстве.','Открыть Continuum')}
-      <span class="product-footnote">Личное пространство · вход через ChatGPT</span>
     </article>
     <article class="product-card product-hundred reveal" id="the-hundred">
       ${label('04','ИСКУССТВО И ОБЪЕКТЫ','В процессе')}
