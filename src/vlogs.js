@@ -23,7 +23,7 @@ async function refreshVlogs() {
     img.width = 320;
     img.height = 180;
     img.alt = '';
-    img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+    img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
     img.addEventListener('error', () => { img.src = '/assets/hero-lake-road.webp'; }, {once:true});
     const caption = document.createElement('span');
     caption.lang = 'ru';

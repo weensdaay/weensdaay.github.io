@@ -1,5 +1,7 @@
 import catalog from './catalog.json' with { type: 'json' };
 
+import {validateThanks, saveThanks, readThanks, pruneThanks} from './thanks.mjs';
+
 const ORIGIN = 'https://weensdaay.github.io';
 const DAY = 86_400_000;
 const MAX_BYTES = 12_288;
@@ -80,13 +82,13 @@ export function validatePayload(value) {
   };
 }
 
-async function readPayload(request) {
+async function readPayload(request, limit = MAX_BYTES) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type') ?? '')) {
     throw new HttpError(415, 'Expected JSON');
   }
   if (request.headers.has('Content-Encoding')) throw new HttpError(415, 'Content encoding not supported');
   const statedLength = request.headers.get('Content-Length');
-  if (statedLength !== null && (!/^\d+$/.test(statedLength) || Number(statedLength) > MAX_BYTES)) {
+  if (statedLength !== null && (!/^\d+$/.test(statedLength) || Number(statedLength) > limit)) {
     throw new HttpError(413, 'Batch too large');
   }
   if (!request.body) throw new HttpError(400, 'Missing body');
@@ -97,7 +99,7 @@ async function readPayload(request) {
       const {done, value} = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > MAX_BYTES) {
+      if (length > limit) {
         await reader.cancel();
         throw new HttpError(413, 'Batch too large');
       }
@@ -109,7 +111,7 @@ async function readPayload(request) {
   let parsed;
   try { parsed = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes)); }
   catch { throw new HttpError(400, 'Invalid JSON'); }
-  return validatePayload(parsed);
+  return parsed;
 }
 
 function ignored(request) {
@@ -245,7 +247,13 @@ export function createHandler({now = () => Date.now()} = {}) {
         if (url.pathname === '/health' && request.method === 'GET') {
           return response(200, {service:'wensday-analytics', schemaVersion:1});
         }
-        if (url.pathname === '/v1/events') {
+        if (url.pathname === '/v1/thanks/status' && request.method === 'GET') {
+          if (request.headers.get('Origin') !== ORIGIN) throw new HttpError(403, 'Origin not allowed');
+          requireBindings(env);
+          return response(200, {accepting:true}, ORIGIN);
+        }
+        const isThanks = url.pathname === '/v1/thanks';
+        if (isThanks || url.pathname === '/v1/events') {
           if (request.headers.get('Origin') !== ORIGIN) throw new HttpError(403, 'Origin not allowed');
           corsOrigin = ORIGIN;
           if (request.method === 'OPTIONS') {
@@ -259,22 +267,33 @@ export function createHandler({now = () => Date.now()} = {}) {
           }
           if (request.method !== 'POST') throw new HttpError(405, 'Method not allowed');
           if (url.search) throw new HttpError(400, 'Query parameters not supported');
-          if (ignored(request)) return response(204, null, corsOrigin);
+          if (!isThanks && ignored(request)) return response(204, null, corsOrigin);
           requireBindings(env);
           const timestamp = now();
-          await rateLimit(request, env, timestamp, 'ingest');
-          const payload = await readPayload(request);
+          await rateLimit(request, env, timestamp, isThanks ? 'thanks' : 'ingest');
+          if (isThanks) {
+            const item = validateThanks(await readPayload(request, 512));
+            if (!item) throw new HttpError(400, 'Invalid contact request');
+            if (!await saveThanks(env.DB, item, timestamp)) throw new HttpError(429, 'Contact request limit');
+            return response(202, {accepted:true}, corsOrigin);
+          }
+          const payload = validatePayload(await readPayload(request));
           const country = /^[A-Z]{2}$/.test(request.cf?.country ?? '') ? request.cf.country : 'XX';
           await ingest(env.DB, payload, country, timestamp);
           return response(204, null, corsOrigin);
         }
-        if (url.pathname === '/api/control/v1/projects/wensday/analytics') {
+        const isInbox = url.pathname === '/v1/thanks/inbox';
+        if (isInbox || url.pathname === '/api/control/v1/projects/wensday/analytics') {
           if (request.method !== 'GET') throw new HttpError(405, 'Method not allowed');
           // This endpoint is for the native owner app: never grant browser CORS access.
           requireBindings(env);
           const timestamp = now();
           await rateLimit(request, env, timestamp, 'read');
           if (!await authorized(request, env)) throw new HttpError(401, 'Unauthorized');
+          if (isInbox) {
+            if (url.search) throw new HttpError(400, 'Unexpected query');
+            return response(200, await readThanks(env.DB, timestamp));
+          }
           const entries = [...url.searchParams.entries()];
           const rawRange = url.searchParams.get('range') ?? '30';
           if (entries.some(([key]) => key !== 'range') || entries.length > 1 || !['7','30','90'].includes(rawRange)) {
@@ -291,7 +310,8 @@ export function createHandler({now = () => Date.now()} = {}) {
     },
     async scheduled(controller, env, ctx) {
       if (!env.DB?.batch) throw new Error('Missing database');
-      ctx.waitUntil(prune(env.DB, controller.scheduledTime ?? now()));
+      const timestamp = controller.scheduledTime ?? now();
+      ctx.waitUntil(Promise.all([prune(env.DB, timestamp), pruneThanks(env.DB, timestamp)]));
     },
   };
 }

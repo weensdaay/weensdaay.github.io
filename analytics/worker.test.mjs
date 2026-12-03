@@ -244,3 +244,36 @@ test('native-app fixtures match real SQLite report serialization for empty and p
   await ingest(db, validatePayload(batch(music, {source:'youtube', account:'music', device:'desktop'})), 'US', NOW + 1000);
   assert.deepEqual(await snapshot(db, 7, NOW + 1000), JSON.parse(readFileSync(new URL('./fixtures/populated-response.json', import.meta.url))));
 });
+
+test('private thank-you inbox, retries and expiry are independent of anonymous analytics',async t=>{
+  const {db,sqlite}=database(t);
+  let now=NOW;
+  const worker=createHandler({now:()=>now});
+  const send=(path,options)=>worker.fetch(request(path,options),env(db));
+  const claim={id:randomUUID(),telegram:'@sample_viewer',network:'TRC20',txHash:null};
+  const post=body=>send('/v1/thanks',{body});
+  const inbox=headers=>send('/v1/thanks/inbox',{method:'GET',headers});
+  const availability = await send('/v1/thanks/status',{method:'GET',headers:{Origin:ORIGIN}});
+  assert.equal(availability.status,200);
+  assert.deepEqual(await availability.json(),{accepting:true});
+  assert.equal((await send('/v1/thanks/status',{method:'GET',headers:{Origin:'https://other.example'}})).status,403);
+  assert.equal((await inbox({})).status,401);
+  assert.equal((await send('/v1/thanks',{body:claim,headers:{Origin:'https://other.example'}})).status,403);
+  assert.equal((await post({...claim,telegram:'bad handle'})).status,400);
+  assert.equal((await post({...claim,txHash:'0x'+'0'.repeat(64)})).status,400);
+  assert.equal((await post({...claim,extra:'unexpected'})).status,400);
+  assert.equal((await post(claim)).status,202);
+  assert.equal((await post(claim)).status,202);
+  const privateResult=await inbox({Authorization:'Bearer '+TOKEN});
+  assert.equal(privateResult.headers.get('Access-Control-Allow-Origin'),null);
+  assert.deepEqual((await privateResult.json()).requests,[{...claim,telegram:'sample_viewer',createdAt:new Date(NOW).toISOString()}]);
+  assert.equal((await post({...claim,id:randomUUID()})).status,202);
+  assert.equal((await post({...claim,id:randomUUID()})).status,202);
+  assert.equal((await post({...claim,id:randomUUID()})).status,429);
+  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM events').get().n,0);
+  now+=31*DAY;
+  let finished;
+  await worker.scheduled({scheduledTime:now},env(db),{waitUntil:work=>{finished=work;}});
+  await finished;
+  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM thanks_requests').get().n,0);
+});

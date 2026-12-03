@@ -22,9 +22,17 @@ export function renderProjectShowcase({gallery,project,external,icon}) {
   return `<div class="product-showcase">
     <article class="product-card product-continuum reveal" id="continuum">
       ${label('01','ЦЕЛИ И ФОКУС','Публичная бета')}
-      ${frame('Continuum',continuumDemo(icon))}
-      ${action('continuum','Continuum','От сегодняшнего шага до большой цели. День, неделя и планы на жизнь — в одном спокойном пространстве.','Открыть Continuum')}
-      <span class="product-footnote">Веб-версия · вход через ChatGPT</span>
+      <div class="continuum-identity">
+        <div class="continuum-field" aria-hidden="true"><img src="./assets/products/continuum-live-field-still.webp" width="192" height="192" alt="" loading="lazy"><canvas width="192" height="192"></canvas></div>
+        <div class="continuum-name"><img src="./assets/continuum-logo.webp" width="48" height="48" alt="" loading="lazy"><h3>Continuum</h3></div>
+        <p>От планов на год до записи в дневнике. Всё, к чему хочется вернуться, в одном месте.</p>
+        <a class="product-cta" ${external(config.projects.continuum)}>Открыть Continuum <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="continuum-spotlight">
+        <div class="continuum-screen"><img class="continuum-screen-still" src="./assets/products/continuum-calendar.webp" width="1120" height="720" loading="lazy" alt="Круговой календарь в Continuum"><video muted playsinline preload="none" aria-hidden="true"></video></div>
+        <div class="continuum-chapters" aria-label="Разделы Continuum">${[['calendar','Календарь'],['overview','Обзор'],['goals','Цели'],['finance','Финансы'],['diary','Дневник'],['books','Библиотека']].map(([key,title],i)=>`<button type="button" data-chapter="${key}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>
+        <div class="continuum-view-info"><span>Continuum для Mac · демоданные</span><button type="button" data-preview-pause aria-pressed="false">Пауза</button></div>
+      </div>
     </article>
     <article class="product-card product-bali reveal" id="bali-trips">
       ${label('02','ПУТЕШЕСТВИЯ','Готовим запуск')}
@@ -49,15 +57,6 @@ export function renderProjectShowcase({gallery,project,external,icon}) {
       <div class="glow-invite"><p>Помнишь только ник? Найди любимого креатора и собери все его соцсети и страницы подписки в одном месте.</p><span class="glow-open">Найти креатора <span aria-hidden="true">↗</span></span></div>
     </a>
   </div>`;
-}
-
-function continuumDemo(icon) {
-  const stages=[
-    {title:'Сегодня — главное',period:'Сегодня',progress:'2 / 3',tasks:[['✓','Выйти на прогулку'],['✓','Прочитать новую главу'],['○','Снять новую историю']]},
-    {title:'Неделя — в перспективе',period:'На неделе',progress:'1 / 3',tasks:[['✓','Собрать идеи для проекта'],['○','Спланировать путешествие'],['○','Выделить время на музыку']]},
-    {title:'Большое — по шагам',period:'На год',progress:'0 / 3',tasks:[['○','Запустить свой проект'],['○','Изучить новый язык'],['○','Увидеть больше мира']]},
-  ];
-  return `<div class="media-gallery product-gallery continuum-demo-gallery" data-gallery data-interval="7100" role="group" aria-label="Возможности Continuum" aria-roledescription="карусель"><div class="media-stage">${stages.map((stage,index)=>`<div class="media-slide${index===0?' is-active':''}" ${index?'aria-hidden="true" inert':''} data-title="${stage.title}"><div class="continuum-demo"><div class="demo-brand"><img src="./assets/continuum-logo.webp" width="512" height="512" alt="Логотип Continuum"><span>continuum</span><small>Демо-план</small></div><div class="demo-heading"><div><small>ВСЁ ВАЖНОЕ РЯДОМ</small><strong>${stage.period}</strong></div><span class="demo-progress">${stage.progress}</span></div><div class="demo-periods"><span class="${index===0?'selected':''}">День</span><span class="${index===1?'selected':''}">Неделя</span><span>Месяц</span><span class="${index===2?'selected':''}">Год</span><span>Жизнь</span></div><div class="demo-tasks">${stage.tasks.map(([check,title])=>`<div class="demo-task ${check==='✓'?'done':''}"><i>${check}</i><span>${title}</span><b>↗</b></div>`).join('')}</div></div><span class="slide-copy"><span>${stage.title}</span></span></div>`).join('')}</div><div class="gallery-controls"><span class="gallery-count" aria-hidden="true">01 / 03</span><button type="button" data-slide="-1" aria-label="Предыдущий кадр: Возможности Continuum">←</button><button type="button" data-slide="1" aria-label="Следующий кадр: Возможности Continuum">→</button><span class="sr-only gallery-status" role="status"></span></div></div>`;
 }
 
 export function renderBaliPreview(language,config) {

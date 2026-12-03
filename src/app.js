@@ -155,8 +155,8 @@
       const slide = slides[next];
       const img = slide.querySelector('img');
       try {
-        if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
-        await img.decode();
+        if (img?.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+        if (img) await img.decode();
         if (!manual && !canRun()) return;
         slides[index].classList.remove('is-active');
         slides[index].setAttribute('aria-hidden','true');
@@ -181,6 +181,43 @@
       elapsed += 500;
       if (elapsed >= interval) show(1);
     },500);
+  });
+
+  document.querySelectorAll('[data-clip-strip]').forEach(strip => {
+    const track = strip.querySelector('.clip-track');
+    const clips = [...track.children];
+    const controls = strip.querySelector('.gallery-controls');
+    const count = controls.querySelector('.gallery-count');
+    let visible = false, lastInteraction = 0, frame = 0;
+    controls.hidden = false;
+    const stepSize = () => clips[1].offsetLeft - clips[0].offsetLeft;
+    const index = () => Math.min(clips.length - 1, Math.round(track.scrollLeft / stepSize()));
+    const renderCount = () => {
+      count.textContent = String(index()+1).padStart(2,'0') + ' / ' + String(clips.length).padStart(2,'0');
+      frame = 0;
+    };
+    const advance = direction => {
+      const end = track.scrollWidth - track.clientWidth;
+      let left = (index() + direction) * stepSize();
+      if (direction > 0 && track.scrollLeft >= end-2) left = 0;
+      if (direction < 0 && track.scrollLeft <= 2) left = end;
+      track.scrollTo({left, behavior:paused ? 'instant' : 'smooth'});
+    };
+    const hold = () => { lastInteraction = Date.now(); };
+    controls.addEventListener('click', event => {
+      const button = event.target.closest('[data-step]');
+      if (button) { hold(); advance(Number(button.dataset.step)); }
+    });
+    for (const event of ['pointerdown','wheel','keydown']) track.addEventListener(event, hold, {passive:true});
+    track.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(renderCount); },{passive:true});
+    renderCount();
+    if (!('IntersectionObserver' in window) || clips.length < 2) return;
+    const observer = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }, {threshold:.3});
+    observer.observe(strip);
+    setInterval(() => {
+      if (visible && !paused && !document.hidden && !dialog.open && !strip.contains(document.activeElement)
+        && !strip.matches(':hover') && Date.now()-lastInteraction>14000) advance(1);
+    }, 7600);
   });
 
   const ribbon = document.querySelector('.quick-viewport');

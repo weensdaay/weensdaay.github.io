@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://i.ytimg.com/vi/; font-src 'self'; connect-src 'self' https://api.country.is{{analytics-connect}} https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/stats.json https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/vlogs.json; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self' https://i.ytimg.com/vi/; font-src 'self'; connect-src 'self' https://api.country.is{{analytics-connect}} https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/stats.json https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/vlogs.json; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{title}}</title>
@@ -29,6 +29,8 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./locale.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./continuum-showcase.js" type="module"></script>
+  <script src="./thanks.js" type="module"></script>
   <script src="./vlogs.js" type="module"></script>
   <script src="./stats.js" type="module"></script>
   <script src="./analytics.js" type="module"></script>
@@ -111,9 +113,16 @@
             <span class="life-script" aria-hidden="true">всё только<br>начинается.</span>
             <div class="world-visual-bottom"><span>БЕЗ ГОТОВОГО СЦЕНАРИЯ.<br>С ОТКРЫТЫМИ ГЛАЗАМИ.</span><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></div>
           </div>
-          <div class="world-content"><div class="world-title"><h3>Мир вокруг</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></div><p>Дороги, острова, случайные встречи.<br>Моя жизнь по ту сторону монтажа.</p><div class="vlog-feature reel-feature"><div class="vlog-heading"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg><div><strong>Instagram · Reels</strong><span>Места и моменты. В движении.</span></div></div>{{reel-gallery}}</div><div class="vlog-feature"><div class="vlog-heading"><svg class="icon" aria-hidden="true"><use href="#i-youtube"/></svg><div><strong>YouTube · влоги</strong><span>Путешествия длиннее одного кадра.</span></div></div>{{latest-vlogs}}<div class="vlog-archive-label">Из прошлых поездок</div>{{vlog-gallery}}</div><div class="social-links">{{life-links}}</div></div>
+          <div class="world-content"><div class="world-title"><h3>Мир вокруг</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></div><p>Дороги, острова, случайные встречи.<br>Моя жизнь по ту сторону монтажа.</p><div class="vlog-feature reel-feature"><div class="vlog-heading"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg><div><strong>Instagram · Reels</strong><span>Места и моменты. В движении.</span></div></div>{{reel-gallery}}</div><div class="social-links">{{life-links}}</div></div>
         </article>
       </div>
+    </section>
+
+    <section id="travel-films" class="wrap travel-films" aria-labelledby="films-title">
+      <div class="film-heading"><span class="eyebrow">YOUTUBE · WENSDAY</span><h2 id="films-title">Путешествия <em>в кадре.</em></h2></div>
+      {{latest-vlogs}}
+      <div class="popular-vlogs"><h3>Популярные влоги</h3>{{popular-vlogs}}</div>
+      <details class="film-archive"><summary>Из прошлых поездок <span aria-hidden="true">↓</span></summary>{{vlog-gallery}}</details>
     </section>
 
     <section class="music-section section-space" id="music" aria-labelledby="music-title">
@@ -151,6 +160,18 @@
               <input type="radio" class="sr-only" name="fund-chain" id="chain-tron"><label for="chain-tron">TRON <b>TRC20</b></label>
               {{fund-wallets}}
             </fieldset>
+            <details class="thanks-note" hidden>
+              <summary>Получить кружок в Telegram <span aria-hidden="true">＋</span></summary>
+              <form id="thanks-form" method="post">
+                <p>Уже поддержал поездку? Оставь свой Telegram, и я напишу тебе лично или запишу кружок с благодарностью.</p>
+                <label>Твой Telegram<input name="telegram" placeholder="@username" required maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="@?[A-Za-z][A-Za-z0-9_]{4,31}"></label>
+                <label>Хеш перевода <small>по желанию</small><input name="tx" maxlength="66" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="thanks-network"></label>
+                <span id="thanks-network"></span>
+                <p class="thanks-privacy">Контакт увижу только я. Он хранится до 30 дней. Можно поддержать поездку и без сообщения.</p>
+                <button type="submit">Оставить контакт</button>
+                <p role="status" aria-live="polite"></p>
+              </form>
+            </details>
           </details>
         </section>
         <div class="contact-row" id="contact"><div><span class="eyebrow">ЕСТЬ ИДЕЯ?</span><p>Сотрудничество и реклама</p></div><a class="contact-email" href="{{contact-mailto}}"><span>{{contact-email}}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><button type="button" class="copy-email" data-copy-email="{{contact-email}}" aria-label="Скопировать почту для сотрудничества">Копировать</button></div>

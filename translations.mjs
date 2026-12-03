@@ -1,5 +1,22 @@
 // English copy for the static /en/ page. Keep release and channel identities intact.
 export default {
+  'От планов на год до записи в дневнике. Всё, к чему хочется вернуться, в одном месте.':'From a plan for the year to a few lines in your journal. A place for everything you want to come back to.',
+  'Круговой календарь в Continuum':'The year wheel in Continuum',
+  'Разделы Continuum':'Explore Continuum',
+  'Continuum для Mac · демоданные':'Continuum for Mac · demo data',
+  'Календарь':'Calendar', 'Обзор':'Overview', 'Цели':'Goals', 'Финансы':'Finance', 'Дневник':'Journal', 'Библиотека':'Library', 'Пауза':'Pause',
+
+  'Путешествия ':'Travels ',
+  'в кадре.':'on film.',
+  'Популярные влоги':'Popular travel films',
+  'Получить кружок в Telegram':'Get a personal Telegram video',
+  'Уже поддержал поездку? Оставь свой Telegram, и я напишу тебе лично или запишу кружок с благодарностью.':'Already chipped in? Leave your Telegram handle and I’ll thank you myself with a message or a round video.',
+  'Твой Telegram':'Your Telegram',
+  'Хеш перевода':'Transaction hash',
+  'по желанию':'optional',
+  'Контакт увижу только я. Он хранится до 30 дней. Можно поддержать поездку и без сообщения.':'Only I can see your contact. It is kept for up to 30 days. You can also chip in without leaving a message.',
+  'Оставить контакт':'Send my contact',
+
   'Сеть перевода USDT':'USDT transfer network',
   'QR-код адреса для USDT в сети TRON':'QR code for the USDT address on TRON',
   'КАТАЛОГ КРЕАТОРОВ · 18+':'CREATOR DIRECTORY · 18+',
@@ -16,7 +33,7 @@ export default {
   'Скопировать адрес':'Copy address',
   'Свежие выпуски':'Latest episodes',
   'Из прошлых поездок':'From earlier trips',
-  'Что подают в цыганском ресторане':'What’s on the menu at a Romani restaurant?',
+  'Меня окружили обезьяны, а бананы я съел':'The monkeys surrounded me, and I’d already eaten the bananas',
   'На байках к кислотному вулкану. Всё пошло не по плану':'Riding to an acid volcano. Nothing went to plan.',
 
   'APP / ДИЗАЙН':'APP / DESIGN',

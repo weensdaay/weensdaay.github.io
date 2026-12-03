@@ -54,6 +54,10 @@ const gallery = (items, {label, classes='', interval=6000, controls=true, eager=
     ${controls ? `<div class="gallery-controls"><span class="gallery-count" aria-hidden="true">01 / ${String(items.length).padStart(2,'0')}</span><button type="button" data-slide="-1" aria-label="Предыдущий кадр: ${esc(label)}">←</button><button type="button" data-slide="1" aria-label="Следующий кадр: ${esc(label)}">→</button><span class="sr-only gallery-status" role="status"></span></div>` : ''}
   </div>`;
 };
+// Linked portrait clips stay accessible with native horizontal scrolling, including without JS.
+const clipStrip = (items, label) => `<div class="clip-strip" data-clip-strip role="group" aria-label="${esc(label)}">
+  <div class="clip-track">${items.map(item => `<a class="clip" ${external(item.url)}><img src="./${esc(item.src)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" alt=""><span class="clip-platform">${icon(platformInfo[item.platform][0])}${platformInfo[item.platform][1]}</span><strong>${esc(item.title)}</strong></a>`).join('')}</div>
+  <div class="gallery-controls" hidden><span class="gallery-count" aria-hidden="true"></span><button type="button" data-step="-1" aria-label="Предыдущий кадр: ${esc(label)}">←</button><button type="button" data-step="1" aria-label="Следующий кадр: ${esc(label)}">→</button></div></div>`;
 const mailto = `mailto:${config.contact.email}?subject=${encodeURIComponent(config.contact.subject)}`;
 const quickLinks = [
   ...config.science.map(item => ({...item, name:`${item.name} · научпоп`, detail:'Научно-познавательный контент', soonName:item.name})),
@@ -103,10 +107,14 @@ const tokens = {
   'hero-left': gallery(media.photos.filter((_,index)=>index%3===1),{label:'По пути',classes:'polaroid-gallery',interval:7400,controls:false,eager:true,captions:false}),
   'hero-center': gallery(media.photos.filter((_,index)=>index%3===0),{label:'Моменты моей жизни',classes:'polaroid-gallery',interval:6200,controls:false,eager:true,captions:false}),
   'hero-right': gallery(media.photos.filter((_,index)=>index%3===2),{label:'За кадром',classes:'polaroid-gallery',interval:8600,controls:false,eager:true,captions:false}),
-  'science-gallery': gallery(media.science,{label:'Видео о науке',classes:'video-gallery',interval:6500}),
+  'science-gallery': clipStrip(media.science,'Видео о науке'),
   'life-gallery': gallery(media.photos,{label:'Путешествия и жизнь',classes:'travel-gallery',offset:1,interval:7200,controls:false,captions:false}),
-  'reel-gallery': gallery(media.reels,{label:'Instagram — путешествия и Reels',classes:'video-gallery reel-gallery',interval:7600}),
+  'reel-gallery': clipStrip(media.reels,'Instagram — путешествия и Reels'),
   'latest-vlogs': `<div class="latest-vlogs"><strong class="vlog-archive-label">Свежие выпуски</strong><div class="vlog-latest-list">${latestVlogs.videos.map(({id,title}) => `<a class="vlog-latest-item" data-id="${esc(id)}" data-track="youtube-life" ${external('https://www.youtube.com/watch?v=' + id)}><img loading="lazy" decoding="async" src="./assets/vlog-${esc(id)}.webp" width="320" height="180" alt=""><span>${esc(title)}</span></a>`).join('')}</div></div>`,
+  'popular-vlogs': `<div class="vlog-latest-list">${['vlog-grodno','vlog-braslav'].map(name => {
+    const item = media.vlogs.find(item => item.src === 'assets/'+name+'.webp');
+    return `<a class="vlog-latest-item" ${external(item.url)}><img src="./${esc(item.src)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" alt=""><span>${esc(item.title)}</span></a>`;
+  }).join('')}</div>`,
   'vlog-gallery': gallery(media.vlogs,{label:'YouTube — влоги',classes:'video-gallery vlog-gallery',interval:7000}),
   'album-gallery': gallery(media.albums,{label:'Релизы Andry Wednesday',classes:'album-gallery',interval:6700}),
   'science-links': social(config.science), 'life-links': social(config.life),
@@ -165,7 +173,7 @@ for (const language of ['ru','en']) {
   await fs.writeFile(path.join(betaDirectory, 'index.html'), renderContinuum(language, config));
 }
 await fs.writeFile(path.join(output,'stats.json'),JSON.stringify(stats)+'\n');
-await Promise.all(['styles.css','continuum.css','app.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
+await Promise.all(['styles.css','continuum.css','app.js','thanks.js','continuum-showcase.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
 await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true});
 await fs.writeFile(path.join(output,'.nojekyll'),'');
 if (!independentBaliApp) await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);

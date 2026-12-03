@@ -82,7 +82,9 @@ test('public pages enforce CSP and contain no editing surfaces or remote executa
   for(const file of ['docs/index.html','docs/en/index.html']){
     const html=await fs.readFile(new URL('../'+file,import.meta.url),'utf8');
     assert.match(html,/script-src 'self'/);assert.match(html,/form-action 'none'/);assert.match(html,/base-uri 'none'/);
-    assert.doesNotMatch(html,/<(?:form|iframe)\b|contenteditable|on(?:click|load|error)=|<script[^>]+src="https?:/i);
+    assert.equal((html.match(/<form\b/g) || []).length,1);
+    assert.match(html,/<form id="thanks-form" method="post">/);
+    assert.doesNotMatch(html,/<(?:iframe)\b|contenteditable|on(?:click|load|error)=|<script[^>]+src="https?:/i);
     assert.doesNotMatch(html,/unsafe-inline|unsafe-eval|ghp_[a-zA-Z0-9]{20}|github_pat_/);
     assert.ok(html.indexOf('Content-Security-Policy')<html.indexOf('<script'));
   }
