@@ -30,6 +30,16 @@ if(card) {
     still.src=asset(key,'webp');
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
     still.alt=buttons[next].textContent.trim()+' · Continuum';
+    if (manual && key === 'trailer') {
+      paused = false;
+      pauseButton.setAttribute('aria-pressed','false');
+      pauseButton.textContent = english ? 'Pause' : 'Пауза';
+      const box = screen.getBoundingClientRect();
+      const shown = Math.min(innerHeight,box.bottom) - Math.max(0,box.top);
+      if (shown < Math.min(box.height,innerHeight) * .75) {
+        screen.scrollIntoView({block:'center',behavior:'instant'});
+      }
+    }
     sync();
   }
   buttons.forEach((b,i)=>b.addEventListener('click',()=>select(i,true)));
