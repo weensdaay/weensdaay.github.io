@@ -635,6 +635,126 @@ All photographs are stored locally. Historic images do not guarantee current con
 - Original: https://commons.wikimedia.org/wiki/File:Construction_of_Pura_Pasar_Agung_Batur_1.jpg
 - Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
 
+## Берег у пляжа Менгиат, Нуса-Дуа
+
+- File: /images/field-mengiat.webp
+- Author: Desianto
+- Date: 2017
+- Original: https://commons.wikimedia.org/wiki/File:Beautiful_Mengiat_Beach.jpg
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+
+## Выставочный зал Музея геопарка Батур, Кинтамани
+
+- File: /images/field-batur-museum.webp
+- Author: Фотограф не указан · Dinas PU Pengairan Banyuwangi
+- Date: 2025
+- Original: https://commons.wikimedia.org/wiki/File:Museum_Geopark_Batur_01.jpg
+- Licence: Public domain — https://creativecommons.org/publicdomain/mark/1.0/
+
+## Берег у Бугбуга с холма Букит-Асах
+
+- File: /images/field-bukit-asah.webp
+- Author: Bagus purnamasidi
+- Date: 2017
+- Original: https://commons.wikimedia.org/wiki/File:Bukit_Asah.jpg
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+
+## Цапли летят над Петулу на закате, Убуд
+
+- File: /images/field-petulu.webp
+- Author: Lindz Marsh
+- Date: 2018
+- Original: https://unsplash.com/photos/silhouette-photo-of-flying-birds-PTfAzz3rLxI
+- Licence: Unsplash License — https://unsplash.com/license
+
+## Рисовые террасы в долине Мундука
+
+- File: /images/field-munduk-rice.webp
+- Author: Sententiosus
+- Date: 2016
+- Original: https://commons.wikimedia.org/wiki/File:Rice_terraces_in_Munduk.jpg
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+
+## Президентский дворец Тампаксиринг со стороны холма
+
+- File: /images/field-presidential-palace.webp
+- Author: adedeh
+- Date: 2008
+- Original: https://commons.wikimedia.org/wiki/File:Tampaksiring_Palace,_from_back_-_panoramio.jpg
+- Licence: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
+
+## Водопад Кампухан в Антапане, Табанан
+
+- File: /images/field-campuhan-antapan.webp
+- Author: Anggabuana
+- Date: 2026
+- Original: https://commons.wikimedia.org/wiki/File:Air_Terjun_Campuhan_Tabanan_Bali.jpg
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+
+## Вид на озеро Буян с горной дороги у Ванагири
+
+- File: /images/field-wanagiri-view.webp
+- Author: F-GSPY
+- Date: 2015
+- Original: https://commons.wikimedia.org/wiki/File:Pancasari,_Sukasada,_Buleleng_Regency,_Bali,_Indonesia_-_panoramio.jpg
+- Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0
+
+## Утро на побережье Керамас, Гианьяр
+
+- File: /images/field-keramas.webp
+- Author: Arthamade
+- Date: 2015
+- Original: https://commons.wikimedia.org/wiki/File:Pagi_di_Keramas.jpg
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+
+## Спуск процессии по Букит-Джамбулю, архивный снимок 1960 года
+
+- File: /images/field-bukit-jambul.webp
+- Author: Фотограф не указан · Министерство информации Индонезии
+- Date: 1960
+- Original: https://commons.wikimedia.org/wiki/File:Procession_going_down_Jambul_Hill,_Karya_Pudja_Pancha_Wali_Krama_1960,_p8.jpg
+- Licence: Public domain — https://creativecommons.org/publicdomain/mark/1.0/
+
+## Дорожка, павильон и лежащий Будда в монастыре Дхарма-Гири. Три фотографии из полевого исследования
+
+- File: /images/field-dharma-giri.webp
+- Author: Benny Tantowi, Anak Agung Gede Sugianthara, I Made Agus Dharmadiatmika · Jurnal Arsitektur Lansekap
+- Date: 2023
+- Original: https://ojs.unud.ac.id/index.php/lanskap/article/view/81022
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+
+## Скальный храм Тегаллинггах в долине реки Пакерисан, Бедулу
+
+- File: /images/field-tegallinggah.webp
+- Author: www.ubud.id
+- Date: 2013
+- Original: https://commons.wikimedia.org/wiki/File:Candi_Tebing_Tegallingah.jpg
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+
+## В павильоне храма Пура Хулундану Батур в Сонгане
+
+- File: /images/field-songan.webp
+- Author: Eka343
+- Date: 2023
+- Original: https://commons.wikimedia.org/wiki/File:Pura_Hulundanu_Batur_Songan_MWD_05.jpg
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+
+## Водопад Йех-Хо у Джатилувиха
+
+- File: /images/field-yeh-ho.webp
+- Author: Imacim
+- Date: 2018
+- Original: https://commons.wikimedia.org/wiki/File:Jatiluwih_UNESCO_Bali_waterfall_Yehoo.jpg
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+
+## Поток водопада Джагасатру между скалами, Дуда-Тимур
+
+- File: /images/field-jagasatru.webp
+- Author: Putu Guntur Pramana Putra, I Made Bayu Wisnawa, Nyoman Danendra Putra, Maria Angelina Kurniawati · Cultoure
+- Date: 2025
+- Original: https://journal.mpukuturan.ac.id/index.php/cultoure/article/view/823
+- Licence: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+
 ## Дамба Титаб-Уларан, север Бали
 
 - File: /images/north-titab.jpg
