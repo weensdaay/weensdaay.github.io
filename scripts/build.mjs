@@ -7,7 +7,8 @@ import translations from '../translations.mjs';
 import analytics from '../analytics.config.mjs';
 import {analyticsCatalog,destinationID} from './analytics-catalog.mjs';
 import {renderStats} from './render-stats.mjs';
-import {renderProjectShowcase, renderBaliPreview} from './render-projects.mjs';
+import {renderExhibits} from './render-exhibits.mjs';
+import {renderBaliPreview} from './render-projects.mjs';
 import {renderContinuum} from './render-continuum.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -131,7 +132,7 @@ const tokens = {
   'project-continuum': project('continuum', 'Continuum'),
   'project-bali': project('bali', 'Bali Trips'),
   'project-iconbeast': project('iconbeast', 'IconBeast'),
-  'project-showcase': renderProjectShowcase({gallery,project,external,icon}),
+  'project-showcase': '<!--PROJECT-EXHIBITS-->',
 };
 html = html.replace(/\{\{([a-z-]+)\}\}/g, (_, key) => {
   if (!(key in tokens)) throw new Error(`Unknown template token: ${key}`);
@@ -147,7 +148,7 @@ html=trackedLinks(html);
 await fs.mkdir(output, {recursive:true});
 await fs.writeFile(path.join(output,'analytics-settings.mjs'),`export default ${JSON.stringify(analytics)};\n`);
 await fs.writeFile(path.join(root,'analytics/catalog.json'),JSON.stringify(analyticsCatalog,null,2)+'\n');
-await fs.writeFile(path.join(output,'index.html'),html.replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'ru'))));
+await fs.writeFile(path.join(output,'index.html'),html.replace('<!--PROJECT-EXHIBITS-->',trackedLinks(renderExhibits(false))).replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'ru'))));
 let englishHtml = html;
 for (const [ru,en] of Object.entries(translations).sort((a,b)=>b[0].length-a[0].length)) {
   englishHtml = englishHtml.replaceAll(ru.includes('<br>') ? ru : esc(ru), en.includes('<br>') ? en : esc(en));
@@ -161,7 +162,7 @@ englishHtml = englishHtml.replace('<html lang="ru">','<html lang="en">')
   .replaceAll(encodeURIComponent(config.contact.subject),encodeURIComponent('WENSDAY — collaborations and advertising'))
   .replaceAll('"./','"../');
 await fs.mkdir(path.join(output,'en'),{recursive:true});
-await fs.writeFile(path.join(output,'en/index.html'),englishHtml.replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'en'))));
+await fs.writeFile(path.join(output,'en/index.html'),englishHtml.replace('<!--PROJECT-EXHIBITS-->',trackedLinks(renderExhibits(true))).replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'en'))));
 const independentBaliApp = await fs.access(path.join(output,'bali-trips/preview/index.html')).then(() => true, () => false);
 if (!independentBaliApp) for (const language of ['ru','en']) {
   const directory=path.join(output,language === 'en' ? 'en/bali-trips' : 'bali-trips');
@@ -174,8 +175,8 @@ for (const language of ['ru','en']) {
   await fs.writeFile(path.join(betaDirectory, 'index.html'), renderContinuum(language, config));
 }
 await fs.writeFile(path.join(output,'stats.json'),JSON.stringify(stats)+'\n');
-await Promise.all(['styles.css','continuum.css','continuum-film.js','continuum-demo.js','app.js','thanks.js','continuum-showcase.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
-await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true});
+await Promise.all(['styles.css','continuum.css','continuum-film.js','continuum-showcase.js','continuum-tour.css','project-exhibits.js','continuum-demo.js','app.js','thanks.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
+await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true,filter:source=>!path.basename(source).startsWith('.')});
 await fs.writeFile(path.join(output,'.nojekyll'),'');
 if (!independentBaliApp) await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
 await fs.writeFile(path.join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/en/','/bali-trips/','/en/bali-trips/','/continuum/','/en/continuum/'].map(route=>`<url><loc>${esc(config.origin)}${route}</loc></url>`).join('')}</urlset>\n`);

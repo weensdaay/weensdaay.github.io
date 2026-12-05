@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; frame-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Continuum — твоё пространство целей</title>
+  <link rel="stylesheet" href="./adapter.css">
+  <script type="module" src="./host.mjs"></script>
+</head>
+<body>
+  <header><strong>Continuum</strong><button id="export" type="button" disabled>Скачать Markdown</button></header>
+  <main id="workspace" aria-label="Гостевой редактор">
+    <section class="adapter-empty"><h1 id="heading">Открываем редактор целей…</h1><p id="explanation">Ваши цели сохраняются в этом браузере.</p></section>
+  </main>
+  <footer id="status" role="status">Continuum</footer>
+</body>
+</html>

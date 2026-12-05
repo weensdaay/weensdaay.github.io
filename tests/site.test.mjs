@@ -5,9 +5,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import config from '../site.config.mjs';
 import media from '../media.config.mjs';
+import {normalizeSnapshot, snapshotToMarkdown} from '../assets/continuum-playground/markdown.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const docs=path.join(root,'docs');
 const html=await fs.readFile(path.join(docs,'index.html'),'utf8');
+
+test('guest goal progress, nested steps and repeat settings survive a browser reload',()=>{
+  const goal={id:'walk',title:'Sunrise walk',date:'2026-12-04',horizon:'day',progressPercent:25};
+  const child={id:'map',title:'Download map',horizon:'day',parentId:'walk'};
+  const recurrence={id:'weekly-walk',sourceGoalId:'walk',frequency:'weekly',interval:2,weekdays:[1,3],startDate:goal.date,endDate:'2027-01-31'};
+  const first=normalizeSnapshot({goals:[goal,child],recurrences:[recurrence]});
+  const restored=normalizeSnapshot(JSON.parse(JSON.stringify(first)));
+  assert.deepEqual(restored,first);
+  assert.deepEqual(restored.recurrences,[recurrence]);
+  assert.equal(restored.goals[0].recurrenceId,recurrence.id);
+  assert.match(snapshotToMarkdown(restored,'en'),/25%\n  - \[ \] Download map/);
+});
 
 test('published HTML has every configured live link, with safe external navigation',()=>{
   const urls=[...config.science,...config.life,...config.music,...config.books].map(x=>x.url).filter(Boolean);
@@ -66,26 +79,43 @@ test('ribbon includes every destination including email, albums and individual v
   for(const project of ['The Hundred','Continuum','Bali Trips'])assert.ok(ribbon.includes(project));
 });
 
-test('both Continuum pages ship the complete local product film and current app mark', async () => {
-  const ids = ['calendar','overview','customize','progress','rhythm','phone','finance','diary','books','notes','lesson','languages','models'];
-  for (const route of ['continuum','en/continuum']) {
-    const page = await fs.readFile(path.join(docs,route,'index.html'),'utf8');
-    assert.deepEqual([...page.matchAll(/<button type="button" data-scene="([a-z]+)"/g)].map(match => match[1]), ['trailer',...ids]);
-    assert.match(page, /href="\/assets\/continuum-film\/icon\.png"/);
-    assert.match(page, /media-src 'self'/);
+test('both product tours ship a sharp scene for every chapter and a real UHD trailer',async()=>{
+  const expected=['calendar','overview','customize','plans','progress','rhythm','results','finance','diary','stickers','quotes','notes','books','languages','lesson','brain','chat','awards','models','phone','trailer'];
+  const directory=path.join(docs,'assets/continuum-uhd');
+  for(const route of ['continuum','en/continuum']){
+    const page=await fs.readFile(path.join(docs,route,'index.html'),'utf8');
+    assert.deepEqual([...page.matchAll(/<button type="button" data-scene="([a-z]+)"/g)].map(x=>x[1]),expected);
+    assert.match(page,/href="\/assets\/continuum-film\/icon\.png"/);
+    assert.match(page,/frame-src 'self'/);
+    assert.match(page,/src="\/assets\/continuum-playground\/index.html\?lang=(ru|en)"/);
+    for(const match of page.matchAll(/data-(?:poster|video|hd|alternate|small)="(\/assets\/[^"]+)"/g)) await fs.access(path.join(docs,match[1]));
   }
-  for (const id of ids) {
-    const product = ['diary','books'].includes(id);
-    for (const ext of ['mp4',product?'webp':'jpg']) {
-      const filename = product?'products/continuum-'+id:'continuum-film/'+id;
-      await fs.access(path.join(docs,'assets',filename+'.'+ext));
-    }
+  for(const id of expected) {
+    await fs.access(path.join(directory,id+'.webp'));
+    await fs.access(path.join(directory,id+'-small.webp'));
   }
-  assert.match(html,/data-chapter="trailer"/);
-  await fs.access(path.join(docs,'assets','continuum-film','trailer.mp4'));
+  for(const id of ['calendar','customize','rhythm','finance','diary','phone','stickers','quotes','languages','trailer']){
+    const master=await fs.readFile(path.join(directory,id+'.mp4'));
+    const stsd=master.indexOf('stsd'),avc=master.indexOf('avc1',stsd+12);
+    assert.ok(stsd>0&&avc>stsd,id);
+    assert.deepEqual([master.readUInt16BE(avc+28),master.readUInt16BE(avc+30)],[3840,2160],id);
+    await fs.access(path.join(directory,id+'-hd.mp4'));
+  }
+  for(const id of ['day','week','month'])await fs.access(path.join(directory,'phone-'+id+'.webp'));
+  assert.match(html,/data-tour="home"/);
   assert.doesNotMatch(html,/class="demo-tasks"/);
 });
 
+test('secondary exhibits link real routes and expose all five helmet photographs',async()=>{
+  for(const route of ['','en']){
+    const page=await fs.readFile(path.join(docs,route,'index.html'),'utf8');
+    assert.doesNotMatch(page,/class="product-window-bar"/);
+    for(const match of page.matchAll(/href="(\/bali-trips\/preview\/routes\/[^"?]+\/)(?:\?lang=en)?"/g))await fs.access(path.join(docs,match[1],'index.html'));
+    for(const id of ['profile','reverse-profile','crown','bike'])assert.ok(page.includes('/assets/products/hundred-'+id+'.webp'),id);
+    assert.ok(page.includes('/assets/helmet.webp'));
+    assert.match(page,/data-track="project-continuum"/);assert.match(page,/data-track="project-bali"/);
+  }
+});
 
 test('the bilingual Day rhythm timeline accounts for every working minute and break in the film', async () => {
   for (const route of ['continuum','en/continuum']) {

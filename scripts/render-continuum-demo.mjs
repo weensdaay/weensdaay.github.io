@@ -17,23 +17,14 @@ const intervalRows = (en) => exampleDay.map(([start,end,kind,ru,english],i) =>
 
 export function renderDemo(en) {
   const t=(ru,english)=>en?english:ru;
-  const periods=[['day','День','Day'],['year','Год','Year'],['life','Жизнь','Life']];
-  const options=periods.map(([key,ru,english])=>`<option value="${key}">${t(ru,english)}</option>`).join('');
-  return `<section class="wrap lab" id="try" aria-labelledby="lab-title"><div class="lab-intro"><div><p class="kicker">Continuum / ${t('Интерактивное демо','Interactive demo')}</p><h2 id="lab-title">${t('Цель в ваших руках.','A goal in your hands.')}</h2></div><p>${t('Измените цель и посмотрите, как она выглядит на телефоне. Здесь всё происходит только в этой вкладке.','Edit a goal and see how it looks on the phone. This demo stays in this tab.')}</p></div>
-  <div class="goal-workbench" data-goal-demo>
-   <div class="goal-desk" id="goal-editor"><div class="desk-top"><strong>${t('Мои цели','My goals')}</strong><select data-period aria-label="${t('Период целей','Goal horizon')}">${options}</select></div>
-    <a class="device-jump" href="#phone-preview">${t('На экране телефона','View on the phone')} ↓</a><div class="goal-picker" data-goal-picker></div>
-    <label class="goal-edit-label">${t('Название цели','Goal title')}<input data-title maxlength="95" autocomplete="off"></label>
-    <div class="goal-progress"><label for="goal-pct">${t('Выполнено','Progress')}</label><output data-pct for="goal-pct"></output></div>
-    <input id="goal-pct" data-range type="range" min="0" max="100" step="1" value="25">
-    <div class="goal-props"><label>${t('Тег','Tag')}<input data-tag maxlength="28" autocomplete="off"></label><label>${t('Дата','Date')}<select data-date><option value="today">${t('Сегодня','Today')}</option><option value="tomorrow">${t('Завтра','Tomorrow')}</option></select></label></div>
-    <div class="goal-flags"><button type="button" data-flag="important"></button><button type="button" data-flag="urgent"></button></div>
-    <div class="goal-marks"><label>${t('Галочек в цели','Checkmarks in this goal')}<select data-mark-count>${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}">${n}</option>`).join('')}</select></label><div data-marks></div></div>
-    <div class="step-title"><h3>${t('Шаги','Steps')}</h3><button data-new-root type="button">＋ ${t('Добавить шаг','Add step')}</button></div><ul class="steps" data-steps></ul>
-    <div class="day-award" data-award hidden role="status"><span>✦</span><div><strong data-award-title>${t('Все цели выполнены','All goals complete')}</strong><p data-award-text></p></div></div>
-   </div>
-   <aside class="device-demo" id="phone-preview"><div class="device-frame"><div class="device-top"><b>Continuum</b><span>${t('Цели','Goals')}</span></div><p class="device-period" data-phone-period></p><div data-phone></div></div><p>${t('Мобильный вид · демо синхронизации','Mobile view · sync demo')}</p><a class="device-jump" href="#goal-editor">↑ ${t('К редактированию','Back to the editor')}</a></aside>
-  </div></section>
+  return `<section class="wrap lab" id="try" aria-labelledby="lab-title"><div class="lab-intro"><div><p class="kicker">${t('Бесплатный редактор','Free editor')}</p><h2 id="lab-title">${t('Создайте свою цель.','Make a goal of your own.')}</h2></div><p>${t('Цели сохраняются в этом браузере. Начните без регистрации или откройте веб-бету для синхронизации.','Goals are saved in this browser. Start without an account, or open the web beta to sync across devices.')}</p></div>
+   <iframe class="native-goals" src="/assets/continuum-playground/index.html?lang=${en?'en':'ru'}" loading="lazy" title="${t('Локальный редактор целей Continuum','Local Continuum goal editor')}" referrerpolicy="no-referrer"></iframe>
+   <div class="lab-actions"><a href="/assets/continuum-playground/index.html?lang=${en?'en':'ru'}">${t('Редактор на весь экран','Full-screen editor')}</a><a class="primary" href="https://continuum-beta.weensdaay.chatgpt.site/signin-with-chatgpt?return_to=%2F">${t('Войти в бесплатную бету','Sign in to the free beta')}</a></div>
+  <details class="context-export"><summary>${t('Взять свои цели в Dot или другой чат','Use your goals in Dot or another chat')}</summary><p>${t('В редакторе нажмите «Скачать Markdown». Прикрепите файл к беседе с личным помощником, которая принимает файлы. В нём будут цели и вложенные шаги на момент экспорта. Когда планы поменяются, можно передать новый файл.','Choose Export Markdown in the editor. Attach that file in an assistant chat that supports uploads. It contains your goals and nested steps at the time of export. When your plans change, you can share a fresh copy.')}</p></details></section>
+  <section class="wrap iphone-sequence" id="iphone" aria-labelledby="iphone-title">
+   <div class="iphone-heading"><div><p class="kicker">Continuum / iPhone</p><h2 id="iphone-title">${t('От дня к месяцу.','From a day to a month.')}</h2></div><p>${t('Три вкладки мобильной беты. Нажмите на экран, чтобы рассмотреть его в полном разрешении.','Three tabs from the mobile beta. Tap a screen to see it at full resolution.')}</p></div>
+   <div class="iphone-track" tabindex="0" role="region" aria-label="${t('Экраны iPhone','iPhone screens')}">${[['day','День','Day'],['week','Неделя','Week'],['month','Месяц','Month']].map(([id,ru,eng])=>`<figure><figcaption>${t(ru,eng)}</figcaption><a href="/assets/continuum-uhd/phone-${id}.webp"><img loading="lazy" decoding="async" src="/assets/continuum-uhd/phone-${id}.webp" width="1572" height="3408" alt="${t('Вкладка','Tab')} «${t(ru,eng)}» · Continuum"></a></figure>`).join('')}</div>
+  </section>
   <section class="wrap studio"><div class="rhythm-card" id="rhythm"><div><p class="kicker">${t('Ритм дня','Day rhythm')}</p><h2>${t('Куда ушло время?','Where did the time go?')}</h2></div>
    <p class="rhythm-shift"><time>09:10</time> ${t('начало дня','day starts')} <span>—</span> <time>17:05</time> ${t('конец дня','day ends')}</p>
    <div class="rhythm-core"><div class="rhythm-ring"><i class="dial-hand" aria-hidden="true"></i><div><strong data-work-total>7:00</strong><small>${t('в работе','working')}</small></div></div>

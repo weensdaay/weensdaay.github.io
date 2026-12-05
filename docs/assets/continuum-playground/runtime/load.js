@@ -1,0 +1,1 @@
+(()=>{const lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'ru';const css=document.createElement('link');css.rel='stylesheet';css.href='./guest-'+lang+'.css';document.head.append(css);const js=document.createElement('script');js.src='./guest-'+lang+'.js';document.body.append(js);})();

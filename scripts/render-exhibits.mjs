@@ -1,0 +1,56 @@
+import config from '../site.config.mjs';
+import {renderPlayer} from './render-continuum-player.mjs';
+
+const tripBase='/bali-trips/preview/';
+const asset='/assets/products/';
+const external='target="_blank" rel="noopener noreferrer"';
+const esc=value=>value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const trips=[
+ ['source-ulun-beratan.webp','munduk-lakes-banyumala','Бератан','Beratan','Три озера и водопад Баньюмала','Three lakes and Banyumala Falls'],
+ ['source-batur-view.webp','batur-water-circle','Батур','Batur','Вокруг озера Батур','Around Lake Batur'],
+ ['source-brahmavihara.webp','north-first-day','Север Бали','North Bali','От водопада к монастырю','From the waterfall to the monastery']
+];
+const platforms=[
+ ['mac','macOS','ICNS','Предпросмотр иконки для macOS','macOS app icon preview'],
+ ['iphone','iPhone','AppIcon','Иконка на домашнем экране iPhone','An icon on the iPhone Home Screen'],
+ ['android','Android','Adaptive','Адаптивная иконка Android','An adaptive Android icon'],
+ ['windows','Windows','ICO','Проверка иконки в Windows','An icon preview in Windows']
+];
+const helmets=[
+ ['/assets/helmet.webp','Спереди','Front'],[asset+'hundred-profile.webp','В профиль','Profile'],
+ [asset+'hundred-reverse-profile.webp','Обратная сторона','Other side'],[asset+'hundred-crown.webp','Роспись сверху','Crown artwork'],[asset+'hundred-bike.webp','На мотоцикле','On the bike']
+];
+
+function controls(items,en,label){
+ return `<div class="exhibit-controls" role="group" aria-label="${esc(label)}"><div class="exhibit-select">${items.map((x,i)=>`<button type="button" data-exhibit-choice aria-pressed="${i===0}">${esc(x)}</button>`).join('')}</div><button class="exhibit-pause" type="button" data-exhibit-pause aria-label="${en?'Pause slideshow':'Остановить показ'}">Ⅱ</button></div>`;
+}
+
+export function renderExhibits(en){
+ const t=(ru,eng)=>en?eng:ru;
+ const local=(url)=>url+(en?'?lang=en':'');
+ return `<div class="product-showcase">
+  <article class="product-card product-continuum reveal" id="continuum"><header class="continuum-heading"><div class="continuum-name"><img src="/assets/continuum-film/icon.png" width="48" height="48" alt="" loading="lazy"><h3>Continuum</h3></div><span class="product-status">${t('Бесплатная бета','Free beta')}</span></header>${renderPlayer(en,true)}<a class="product-cta continuum-open" data-track="project-continuum" href="${en?'/en':''}/continuum/">${t('Открыть Continuum','Explore Continuum')}</a></article>
+
+  <article class="exhibit exhibit-bali reveal" data-exhibit id="bali-trips">
+   <header class="exhibit-header"><div><img src="${tripBase}favicon.svg" width="32" height="32" loading="lazy" alt=""><h3>Bali Trips</h3></div><span>${t('Путеводитель','Travel guide')}</span></header>
+   <div class="exhibit-stage" aria-label="${t('Маршруты на Бали','Bali routes')}">${trips.map(([image,slug,ru,enLabel,name,eng],i)=>`<a class="exhibit-panel" data-exhibit-panel data-track="project-bali" href="${local(tripBase+'routes/'+slug+'/')}" ${i?'inert':''} aria-hidden="${i!==0}"><img src="${tripBase}images/${image}" width="1000" height="670" loading="lazy" decoding="async" alt=""><span class="route-caption"><small>${t(ru,enLabel)}</small><strong>${t(name,eng)}</strong></span></a>`).join('')}</div>
+   ${controls(trips.map(x=>t(x[2],x[3])),en,t('Выбрать маршрут','Select a route'))}
+   <div class="exhibit-copy"><p>${t('Остановки, фотографии и карта для самостоятельной поездки по острову.','Stops, photographs and a map for exploring the island on your own.')}</p><a data-track="project-bali" href="${local(tripBase)}">${t('Открыть маршруты','Explore routes')}</a></div>
+  </article>
+  <article class="exhibit exhibit-icon reveal" data-exhibit id="iconbeast">
+   <header class="exhibit-header"><div><img src="${asset}iconbeast-mark.webp" width="32" height="32" alt="" loading="lazy"><h3>IconBeast</h3></div><span>${t('Студия иконок','Icon studio')}</span></header>
+   <div class="exhibit-stage">${platforms.map(([id,os,format,ru,eng],i)=>`<a class="exhibit-panel" data-exhibit-panel ${i?'inert':''} aria-hidden="${i!==0}" href="${config.projects.iconbeast}" ${external}><img src="${asset}iconbeast-detail-${id}.webp" width="1100" height="800" alt="${t(ru,eng)}" loading="lazy" decoding="async"><span class="format-caption">${os}<small>${format}</small></span></a>`).join('')}</div>
+   ${controls(platforms.map(x=>x[1]),en,t('Выбрать платформу','Select a platform'))}
+   <div class="exhibit-copy"><p>${t('Загрузите одну картинку, примерьте её в системе и экспортируйте нужные размеры.','Start with one image, preview it on each system, and export the sizes you need.')}</p><a href="${config.projects.iconbeast}" ${external}>${t('Открыть студию','Open the studio')}</a></div>
+  </article>
+  <article class="exhibit exhibit-hundred reveal" data-exhibit id="the-hundred">
+   <div class="hundred-story"><span>${t('Авторская серия · скоро','Artist series · coming soon')}</span><h3>The Hundred</h3><p>${t('Первый шлем серии, 000/100. Я расписал его вручную. Здесь можно рассмотреть роспись со всех сторон.','The first helmet in the series, 000/100. I painted it by hand. Explore the artwork from every side.')}</p><small>${t('Коллекция будет пополняться.','The collection will grow over time.')}</small></div>
+   <div class="hundred-photos"><div class="hundred-contact-sheet"><div class="exhibit-stage">${helmets.map(([src,ru,enLabel],i)=>`<a href="${src}" class="exhibit-panel" data-exhibit-panel ${i?'inert':''} aria-hidden="${i!==0}"><img src="${src}" width="900" height="1200" alt="${t('Шлем 000/100','Helmet 000/100')} · ${t(ru,enLabel)}" loading="lazy" decoding="async"></a>`).join('')}</div>
+   <div class="hundred-details">${[1,3].map(i=>`<button type="button" data-helmet-detail="${i}" aria-label="${t(helmets[i][1],helmets[i][2])}"><img src="${helmets[i][0]}" width="900" height="1200" loading="lazy" decoding="async" alt=""></button>`).join('')}</div></div>
+   ${controls(helmets.map(x=>t(x[1],x[2])),en,t('Выбрать ракурс шлема','Choose a helmet view'))}</div>
+  </article>
+  <a class="glow-card reveal" id="glowroster" href="${config.projects.glowroster}" ${external}>
+   <div class="glow-brand"><span class="eyebrow">${t('КАТАЛОГ КРЕАТОРОВ · 18+','CREATOR DIRECTORY · 18+')}</span><h3>Glow<span>Roster</span></h3></div>
+   <div class="glow-invite"><p>${t('Помнишь только ник? Найди любимого креатора и собери все его соцсети и страницы подписки в одном месте.','Only remember a username? Find your favourite creator and see their social and subscription links in one place.')}</p><span class="glow-open">${t('Найти креатора','Find a creator')} ↗</span></div></a>
+ </div>`;
+}
