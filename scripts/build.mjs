@@ -186,7 +186,9 @@ for(const name of ['stream.css','stream.js'])await fs.copyFile(path.join(root,'s
 await Promise.all(['styles.css','continuum.css','continuum-film.js','continuum-showcase.js','continuum-tour.css','project-exhibits.js','continuum-demo.js','app.js','thanks.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
 await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true,filter:source=>!path.basename(source).startsWith('.')});
 await fs.writeFile(path.join(output,'.nojekyll'),'');
-if (!independentBaliApp) await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
+await fs.writeFile(path.join(output,'CNAME'),new URL(config.origin).hostname+'\n');
+const sitemaps = ['/sitemap.xml', ...(independentBaliApp ? ['/bali-trips/preview/sitemap.xml'] : [])];
+await fs.writeFile(path.join(output,'robots.txt'), 'User-agent: *\nAllow: /\n'+sitemaps.map(p=>'Sitemap: '+config.origin+p+'\n').join(''));
 await fs.writeFile(path.join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/en/','/bali-trips/','/en/bali-trips/','/continuum/','/en/continuum/','/stream/','/en/stream/'].map(route=>`<url><loc>${esc(config.origin)}${route}</loc></url>`).join('')}</urlset>\n`);
 const securityMeta = html.match(/<meta http-equiv="Content-Security-Policy"[^>]+>/)[0];
 await fs.writeFile(path.join(output,'404.html'),`<!doctype html><html lang="ru"><meta charset="utf-8">${securityMeta}<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена — WENSDAY</title><link rel="stylesheet" href="/styles.css"><body><main class="not-found"><span class="eyebrow">404 / НЕМНОГО НЕ ТУДА</span><h1>Свернули<br>с маршрута.</h1><p>Этой страницы нет. Всё самое интересное — на главной.</p><a class="text-link" href="/">Вернуться к WENSDAY ↗</a></main></body></html>`);

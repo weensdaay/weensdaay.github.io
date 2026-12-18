@@ -9,7 +9,7 @@ import {createHandler, ingest, snapshot, prune, validatePayload} from './worker.
 crypto.subtle.timingSafeEqual ??= (a, b) => timingSafeEqual(new Uint8Array(a), new Uint8Array(b));
 const NOW = Date.parse('2026-10-14T08:00:00Z');
 const DAY = 86_400_000;
-const ORIGIN = 'https://weensdaay.github.io';
+const ORIGIN = 'https://weensdaay.com';
 const TOKEN = 'test-only-read-token-not-a-deployed-secret-0000';
 
 function database(t) {
@@ -148,10 +148,28 @@ test('even continuously active session IDs expire after four hours', async t => 
   assert.equal((await snapshot(db, 7, NOW + 241 * 60_000)).summary.pageViews, 13);
 });
 
+test('both public domains allow analytics and thanks but no private browser reads', async t => {
+  const {db} = database(t);
+  const handler = createHandler({now:() => NOW});
+  for (const origin of [ORIGIN,'https://www.weensdaay.com','https://weensdaay.github.io']) {
+    const headers={Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'Content-Type'};
+    for (const route of ['/v1/thanks','/v1/events','/v1/thanks/status']) {
+      const status=route.endsWith('/status');
+      const res=await handler.fetch(request(route,{method:status?'GET':'OPTIONS',headers}),env(db));
+      assert.equal(res.status,status?200:204);
+      assert.equal(res.headers.get('Access-Control-Allow-Origin'),origin);
+      assert.equal(res.headers.get('Vary'),'Origin');
+    }
+    const res=await handler.fetch(request('/v1/thanks/inbox',{method:'GET',headers}),env(db));
+    assert.equal(res.status,401);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'),null);
+  }
+});
+
 test('strict origin, methods, preflight, content type, byte-size and query boundaries', async t => {
   const {db} = database(t);
   const handler = createHandler({now:() => NOW});
-  for (const origin of ['null', '', 'https://evil.example', 'https://weensdaay.github.io.evil.example']) {
+  for (const origin of ['null', '', 'http://weensdaay.com', 'https://weensdaay.com.example.org', 'https://test.weensdaay.com', 'https://evil.example', 'https://weensdaay.github.io.evil.example']) {
     const result = await handler.fetch(request('/v1/events', {body:batch(), headers:{Origin:origin}}), env(db));
     assert.equal(result.status, 403); assert.equal(result.headers.get('Access-Control-Allow-Origin'), null);
   }

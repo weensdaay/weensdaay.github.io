@@ -68,7 +68,7 @@ test('both language versions include working local gallery assets and complete t
     for(const match of page.matchAll(/(?:src|data-src|href)="\.\.?\/([^"#]+)"/g)) await fs.access(path.join(docs,match[1]));
     for(const image of [...media.photos,...media.science,...media.vlogs,...media.reels,...media.albums]) assert.ok(page.includes(image.src),image.src);
   }
-  assert.match(en,/rel="canonical" href="https:\/\/weensdaay.github.io\/en\/"/);
+  assert.match(en,/rel="canonical" href="https:\/\/weensdaay\.com\/en\/"/);
   assert.match(html,/hreflang="en"/);
 });
 test('ribbon includes every destination including email, albums and individual videos',()=>{
@@ -139,5 +139,27 @@ test('the bilingual Day rhythm timeline accounts for every working minute and br
     assert.deepEqual([worked,breaks,goals.size],[420,55,4]);
     assert.match(page,/data-work-total>7:00/);
     assert.match(page,/href="#rhythm"/);
+  }
+});
+
+test('Pages hostname, sitemap discovery and canonical URLs agree across the public site',async()=>{
+  assert.equal(config.origin,'https://weensdaay.com');
+  const read=relative=>fs.readFile(path.join(docs,relative),'utf8');
+  assert.equal(await read('CNAME'),'weensdaay.com\n');
+  const maps=[...(await read('robots.txt')).matchAll(/^Sitemap: (.+)$/gm)].map(m=>new URL(m[1]));
+  assert.deepEqual(maps.map(m=>m.pathname),['/sitemap.xml','/bali-trips/preview/sitemap.xml']);
+  for(const map of maps){
+    assert.equal(map.origin,config.origin);
+    const locs=[...(await read(map.pathname)).matchAll(/<loc>([^<]+)<\/loc>/g)];
+    assert.ok(locs.length);
+    for(const [,loc] of locs){
+      const url=new URL(loc);
+      assert.equal(url.origin,config.origin);
+      const page=await read(url.pathname+'index.html');
+      const canonical=/rel="canonical" href="([^"]+)"/.exec(page)?.[1];
+      assert.equal(canonical,['/bali-trips/','/en/bali-trips/'].includes(url.pathname)
+        ? config.origin+'/bali-trips/preview/' : loc);
+      assert.ok(!page.includes('https://weensdaay.github.io/'),loc);
+    }
   }
 });

@@ -17,7 +17,7 @@ Set two independently generated random secrets of at least 32 characters through
 
 Run `node --test analytics/worker.test.mjs` from the repository root (Node 24 with built-in SQLite), then validate a Wrangler dry run. Deploy only after actual account authorization. Confirm a private report rejects a missing/wrong token, returns an empty report with the correct token, and emits no CORS allow header. Use a separate local database for synthetic event tests; do not seed production with test visits. Enable the site's endpoint only after those checks.
 
-The site's origin is hardcoded to `https://weensdaay.github.io`; a custom domain needs an explicit code/config change on both sides. Local tests send this origin against an in-memory database. There is no production bypass for localhost or missing security bindings. For `wrangler dev`, use development secrets and the trusted local `CF-Connecting-IP` test header; never route production events into a development database.
+The public client and the Worker accept the exact HTTPS origins for weensdaay.com, www.weensdaay.com and the original weensdaay.github.io site. Local tests exercise all three against an in-memory database. There is no production bypass for localhost or missing security bindings. For `wrangler dev`, use development secrets and the trusted local `CF-Connecting-IP` test header; never route production events into a development database.
 
 ## Public write contract
 

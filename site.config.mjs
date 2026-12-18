@@ -1,7 +1,8 @@
 // All destinations live here. Use null until a real public URL is ready.
 // After editing: npm run build. Commit both source files and docs/.
+const origin = 'https://weensdaay.com';
 export default {
-  origin: 'https://weensdaay.github.io',
+  origin,
   title: 'WENSDAY — понимать больше, видеть дальше',
   description: 'Научпоп, путешествия, музыка Andry Wednesday и проекты Андрея Середы. Всё моё творчество — в одном месте.',
   telegram: 'https://t.me/weensdaay1',
@@ -36,8 +37,8 @@ export default {
   ],
   projects: {
     hundred: null,
-    continuum: 'https://weensdaay.github.io/continuum/',
-    bali: 'https://weensdaay.github.io/bali-trips/',
+    continuum: origin + '/continuum/',
+    bali: origin + '/bali-trips/',
     glowroster: 'https://getglowroster.org/',
     iconbeast: 'https://iconbeast.org/'
   }

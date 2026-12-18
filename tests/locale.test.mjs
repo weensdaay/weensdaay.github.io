@@ -10,7 +10,7 @@ async function visit({language='ru',query='',stored=null,country='US',browser=['
   const env={
     document:{documentElement:{lang:language,dataset:{}},querySelectorAll:()=>[]},
     window:{localStorage:storage(local),sessionStorage:storage(session)},
-    location:{href:`https://weensdaay.github.io/${language==='en'?'en/':''}${query}#music`,origin:'https://weensdaay.github.io',hash:'#music',replace:url=>redirects.push(url)},
+    location:{href:`https://weensdaay.com/${language==='en'?'en/':''}${query}#music`,origin:'https://weensdaay.com',hash:'#music',replace:url=>redirects.push(url)},
     navigator:{languages:browser},URL,AbortController,setTimeout,clearTimeout,
     fetch:async(url,options)=>{requests++;assert.equal(url,'https://api.country.is/');assert.equal(options.credentials,'omit');assert.equal(options.referrerPolicy,'no-referrer');if(manualDuringFetch)local.set('wensday-language','ru');if(reject)throw Error('offline');return {ok:true,json:async()=>({country})};}
   };
@@ -19,7 +19,7 @@ async function visit({language='ru',query='',stored=null,country='US',browser=['
   return {redirects,requests,local,session};
 }
 test('country outside CIS selects English and preserves the section',async()=>{
-  const result=await visit();assert.deepEqual(result.redirects,['https://weensdaay.github.io/en/#music']);
+  const result=await visit();assert.deepEqual(result.redirects,['https://weensdaay.com/en/#music']);
 });
 test('country inside the configured region keeps Russian',async()=>{
   for(const country of ['RU','BY','KZ']) assert.deepEqual((await visit({country})).redirects,[]);

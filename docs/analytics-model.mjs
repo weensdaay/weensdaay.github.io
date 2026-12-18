@@ -1,4 +1,5 @@
 export const accountPairs = Object.freeze({instagram:['science','life'],tiktok:['science','life'],youtube:['science','life','archive','music'],telegram:['main']});
+const siteHosts = new Set(['weensdaay.com','www.weensdaay.com','weensdaay.github.io']);
 export function attribution(href,referrer='') {
   const params = new URL(href).searchParams;
   const tagged = params.get('utm_source');
@@ -6,7 +7,7 @@ export function attribution(href,referrer='') {
   let host='';
   try {host=new URL(referrer).hostname.toLowerCase();} catch {}
   const matches=domain=>host===domain||host.endsWith(`.${domain}`);
-  const source = matches('instagram.com') ? 'instagram' : matches('tiktok.com') ? 'tiktok' : matches('youtube.com') || matches('youtu.be') ? 'youtube' : matches('t.me') || matches('telegram.org') ? 'telegram' : matches('google.com') ? 'google' : matches('yandex.ru') || matches('yandex.com') ? 'yandex' : !host || matches('weensdaay.github.io') ? 'direct' : 'other';
+  const source = matches('instagram.com') ? 'instagram' : matches('tiktok.com') ? 'tiktok' : matches('youtube.com') || matches('youtu.be') ? 'youtube' : matches('t.me') || matches('telegram.org') ? 'telegram' : matches('google.com') ? 'google' : matches('yandex.ru') || matches('yandex.com') ? 'yandex' : !host || siteHosts.has(host) ? 'direct' : 'other';
   return {source,account:null};
 }
 export function deviceType(userAgent='',touchPoints=0) {
@@ -16,7 +17,7 @@ export function deviceType(userAgent='',touchPoints=0) {
   return userAgent ? 'desktop' : 'unknown';
 }
 export function trackingAllowed(navigator,hostname) {
-  return hostname==='weensdaay.github.io' && navigator.doNotTrack!=='1' && navigator.globalPrivacyControl!==true && !navigator.webdriver;
+  return siteHosts.has(hostname) && navigator.doNotTrack!=='1' && navigator.globalPrivacyControl!==true && !navigator.webdriver;
 }
 export const idleLimit=30*60*1000;
 export const lifetimeLimit=4*60*60*1000;

@@ -2,7 +2,7 @@ import catalog from './catalog.json' with { type: 'json' };
 
 import {validateThanks, saveThanks, readThanks, pruneThanks} from './thanks.mjs';
 
-const ORIGIN = 'https://weensdaay.github.io';
+const PUBLIC_ORIGINS = new Set(['https://weensdaay.com', 'https://www.weensdaay.com', 'https://weensdaay.github.io']);
 const DAY = 86_400_000;
 const MAX_BYTES = 12_288;
 const MAX_EVENTS = 16;
@@ -244,18 +244,19 @@ export function createHandler({now = () => Date.now()} = {}) {
       let corsOrigin = null;
       try {
         const url = new URL(request.url);
+        const origin = request.headers.get('Origin');
         if (url.pathname === '/health' && request.method === 'GET') {
           return response(200, {service:'wensday-analytics', schemaVersion:1});
         }
         if (url.pathname === '/v1/thanks/status' && request.method === 'GET') {
-          if (request.headers.get('Origin') !== ORIGIN) throw new HttpError(403, 'Origin not allowed');
+          if (!PUBLIC_ORIGINS.has(origin)) throw new HttpError(403, 'Origin not allowed');
           requireBindings(env);
-          return response(200, {accepting:true}, ORIGIN);
+          return response(200, {accepting:true}, origin);
         }
         const isThanks = url.pathname === '/v1/thanks';
         if (isThanks || url.pathname === '/v1/events') {
-          if (request.headers.get('Origin') !== ORIGIN) throw new HttpError(403, 'Origin not allowed');
-          corsOrigin = ORIGIN;
+          if (!PUBLIC_ORIGINS.has(origin)) throw new HttpError(403, 'Origin not allowed');
+          corsOrigin = origin;
           if (request.method === 'OPTIONS') {
             if (request.headers.get('Access-Control-Request-Method') !== 'POST'
               || (request.headers.get('Access-Control-Request-Headers') ?? '').split(',').some(
