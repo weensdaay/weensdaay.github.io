@@ -38,19 +38,23 @@ The public client and the Worker accept the exact HTTPS origins for weensdaay.co
 
 `sessionId` and event IDs are random UUID v4 values, unrelated to account identities. The client rotates its session after 30 minutes of inactivity or four hours total. The server refuses further events for a session inactive longer than 30 minutes or created more than four hours ago. A session is a visit, **not a unique person**; different tabs/devices or cleared storage can produce more visits. Client timestamps are not accepted. D1 records server receive time in UTC and the first request's edge country. A missing/invalid country becomes `XX`.
 
-Allowed pages: `/`, `/en/`. Device classes: `mobile`, `tablet`, `desktop`, `unknown`. Sources: `instagram`, `tiktok`, `youtube`, `telegram`, `google`, `yandex`, `other`, `direct`. Allowed account/source pairs:
+The collector accepts `/`, `/en/`, `/bali-trips/`, `/en/bali-trips/`, `/stream/` and `/en/stream/`. Device classes: `mobile`, `tablet`, `desktop`, `unknown`. Sources: `instagram`, `tiktok`, `youtube`, `telegram`, `twitch`, `google`, `yandex`, `other`, `direct`. Allowed account/source pairs:
 
 - `source: "instagram"`: `account: "life"` or `"science"`.
 - `source: "tiktok"`: `account: "life"` or `"science"`.
 - `source: "youtube"`: `account: "life"`, `"science"`, `"archive"`, or `"music"`.
-- `source: "telegram"`: `account: "main"`.
+- Both `telegram` and `twitch` accept the `main` account.
 - Every source can have `account: null` when the specific account is unknown.
 
 Referrers usually identify only a platform and are often absent. Distinguishing particular Instagram/TikTok profiles requires separate tagged website links; it cannot be reconstructed from untagged historical visits. First accepted attribution, country and device are immutable for the session. No cookies, fingerprinting, IP-based people counting or inferred demographics are used.
 
-Events: `pageview` has no `target`; `click` uses a destination ID from `catalog.json`; `action` uses one of `section-science`, `section-life`, `section-music`, `section-projects`, `section-stats`, `language-ru`, `language-en`, `gallery-next`, `gallery-previous`, `links-scroll`, `copy-email`, `scroll-25`, `scroll-50`, `scroll-75`, `scroll-100`. The catalog's fixed labels are used in reports; supplied event text/HTML/URLs are never accepted. The parent website build generates `catalog.json` from public links.
+Events: `pageview` has no `target`; `click` accepts an ID from `catalog.json` or one of `stream-open`, `stream-youtube`, `stream-tiktok` and `stream-twitch`; `action` uses one of `section-science`, `section-life`, `section-music`, `section-projects`, `section-stats`, `language-ru`, `language-en`, `gallery-next`, `gallery-previous`, `links-scroll`, `copy-email`, `scroll-25`, `scroll-50`, `scroll-75`, `scroll-100`, `stream-visit`, `stream-route`, `stream-checkout`. The catalog's fixed labels are used in reports; supplied event text/HTML/URLs are never accepted. The parent website build generates `catalog.json` from public links.
 
 Successful and intentionally ignored writes return `204`; malformed input returns `400/413/415`, disallowed origins `403`, rate limits `429`, missing configuration/database failures `503`. DNT, GPC and known crawlers are ignored before collection. A whole D1 transaction deduplicates event IDs, including retries under another session ID. Each session accepts at most 256 events. Edge rate limiting uses a daily salted HMAC of the connecting address, held only in the rate limiter; the address and its HMAC never enter D1 or application logs. Limits are per Cloudflare location, not an exact global quota.
+
+## Stream activity
+
+The stream page records at most one open, route estimate and checkout per page load. A checkout indicates that payment details were displayed. Only the private stream service can confirm a payment. Stream click events contain the destination identifier only. Payment amounts, transaction hashes, Telegram usernames and GPS coordinates stay out of the analytics collector.
 
 ## Private read contract
 

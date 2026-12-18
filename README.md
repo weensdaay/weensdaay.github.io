@@ -2,7 +2,7 @@
 
 Личный сайт Андрея Середы: научпоп, путешествия, музыка Andry Wednesday и проекты.
 
-Публичный адрес: **https://weensdaay.com/**. Исходники и все используемые файлы находятся в этом репозитории. GitHub Pages публикует папку `docs/` из ветки `main`.
+Публичный адрес: **https://weensdaay.com/**. В этом репозитории находятся исходники публичных страниц, статика и код счётчика посещений. GitHub Pages публикует папку `docs/` из ветки `main`.
 
 ## Обновление ссылок
 
@@ -10,11 +10,11 @@
 
 В `contact` указан алиас iCloud для рекламы и сотрудничества. Кнопка открывает почтовую программу с готовой темой письма; рядом есть копирование адреса. Сам сайт письма не отправляет и заявки не хранит. Основная почта и другие алиасы в репозитории отсутствуют.
 
-Основной Telegram: https://t.me/weensdaay1 — адрес предоставлен автором. Научпоп Instagram, The Hundred, Continuum и Bali Trips пока без адресов. Существующие аккаунты разведены по направлениям: научпоп YouTube `@weensdaay`, влоги `@wensdayblog`, второй TikTok `@bed1guy`. Архивный YouTube указан в описании научпоп-канала.
+Основной Telegram: https://t.me/weensdaay1 — адрес предоставлен автором. Страницы Continuum и Bali Trips размещены на основном домене. Ссылки на научпоп Instagram и The Hundred пока нет. Существующие аккаунты разведены по направлениям: научпоп YouTube `@weensdaay`, влоги `@wensdayblog`, второй TikTok `@bed1guy`. Архивный YouTube указан в описании научпоп-канала.
 
 ## Сборка
 
-Нужен Node.js 20+. Установка пакетов не требуется.
+Нужен Node.js 24+. Установка пакетов не требуется.
 
 ```sh
 npm run build
@@ -22,7 +22,7 @@ npm test
 npm run preview
 ```
 
-Предпросмотр: `http://127.0.0.1:4173`. После правок отправляйте в GitHub и исходники, и обновлённую папку `docs/`. Опубликованный сайт не зависит от запущенного компьютера, Node.js, ChatGPT или внешних шрифтов. Сервер, учётные записи и база данных ему не нужны.
+Предпросмотр: `http://127.0.0.1:4173`. После правок отправляйте в GitHub и исходники, и обновлённую папку `docs/`. GitHub Pages отдаёт готовые страницы и локальные ресурсы независимо от компьютера автора. Для просмотра не требуется вход. Сбор статистики и интерактивные функции стрима используют отдельные серверные службы.
 
 ## Файлы
 
@@ -35,7 +35,7 @@ npm run preview
 - `docs/`: готовый сайт для GitHub Pages.
 - `tests/`: проверки ссылок, ресурсов, заглушек и бюджета загрузки.
 
-Анимацию можно выключить в шапке. Системная настройка reduced motion учитывается автоматически. Внешние ссылки и контент доступны без JavaScript. Настройка анимации сохраняется локально в браузере; аналитики, рекламных пикселей и встроенных плееров нет. Переходы на внешние площадки открываются отдельно.
+Анимацию можно выключить в шапке. Системная настройка reduced motion учитывается автоматически. Внешние ссылки и контент доступны без JavaScript. Браузер запоминает настройку анимации. Анонимную статистику можно отключить внизу страницы. Переходы на внешние площадки открываются отдельно.
 
 ## Галереи и лента ссылок
 
@@ -80,13 +80,22 @@ GitHub scheduling is best effort, can be delayed, and may be disabled after 60 d
 
 The public site and public social-account counters remain static and separate from private website analytics. `analytics/` contains a Cloudflare Worker + D1 collector; `analytics.config.mjs` enables the tiny local browser client only after a real endpoint is deployed. The deployed collector is enabled at `https://wensday-analytics.zendard78.workers.dev/v1/events`.
 
-67 Control 0.5.0 adds WENSDAY overview, source/account attribution, countries, coarse devices, outgoing destinations, section/scroll actions, and nine profile links to copy. Use a different tagged link in each bio to identify the specific account. Referrers alone often disappear in social apps. No names, raw IPs, full user agents, full referrer URLs, screen recording, social credentials or persistent visitor IDs are stored. Session IDs expire after30min idle/4h total. Events expire after90days. DNT/GPC and the optional footer opt-out stop collection.
+67 Control 0.10.0 includes WENSDAY overview, source/account attribution, countries, coarse devices, outgoing destinations, section/scroll actions, and ten profile links with separate homepage or stream destinations. Use a different tagged link in each bio to identify the specific account. Referrers alone often disappear in social apps. No names, raw IPs, full user agents, full referrer URLs, screen recording, social credentials or persistent visitor IDs are stored. Session IDs expire after 30 minutes idle or 4 hours total. Events expire after 90 days. DNT/GPC and the optional footer opt-out stop collection.
 
 The donor can open a prefilled draft addressed to the public contact email and send it from their own mail app. The optional private inbox is offered when its Worker confirms availability. It sends the submitted Telegram handle, selected network and optional transaction hash to a private 30-day inbox accessible with the native owner credential. A form submission is a contact request, not confirmation of a transfer.
 
 See `analytics/README.md` for deployment, API contract and security limits. Read secrets belong only in the Worker and native Keychain; never put them in this repository, Pages, URL query parameters or client JavaScript. New deployments require an authorized Cloudflare connection. The collector and native 67 Control connection were verified live on 2026-10-14.
 
 Validation: `node --test tests/*.test.mjs analytics/worker.test.mjs`. Worker bundling can be checked with `wrangler deploy --dry-run --config analytics/wrangler.json`; this does not deploy.
+
+## Стрим
+
+- В [русской](https://weensdaay.com/stream/) и [английской](https://weensdaay.com/en/stream/) версиях пункты Twitch, YouTube и TikTok ведут на внешние площадки. Зрителям не нужен вход.
+- Ведущий задаёт дату и время в закрытом пульте. Ввод в местном часовом поясе сохраняется в UTC. Время отсчёта синхронизировано с сервером. Анонс сам по себе не включает ни эфир, ни геолокацию.
+- Сбор на мотоцикл доступен вне эфира. Кнопки сигнала и мотора работают как пробные эффекты до начала эфира. Оплата маршрута доступна при включённом показе примерного района. Все полностью оплаченные маршруты занимают места в одной очереди.
+- Для эфира принимается USDT в сети BNB Smart Chain (BEP20). QR содержит только публичный адрес. У счёта есть точная сумма с восемью знаками после запятой и срок 20 минут. Страница сверяет адрес, контракт, вид заказа и сумму до показа реквизитов. Истёкший счёт можно проверить по хешу. Сервер сверяет подтверждённые транзакции у двух поставщиков данных.
+- Посещение формы и выдача реквизитов учитываются отдельно от фактических платежей. При открытом пульте, странице стрима или форме оплаты сервер проверяет новые переводы. После перерыва он продолжает проверку с необработанного блока. Платёжные реквизиты эфира отделены от разовых переводов по адресам на главной.
+- Файлы `assets/ride-akra.webp` и `assets/ride-klaxon.webp` загружаются по мере прокрутки. Движение учитывает системную настройку уменьшения анимации. Звуковые эффекты выключены по умолчанию.
 
 ## Product previews
 

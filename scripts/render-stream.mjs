@@ -15,8 +15,8 @@ export function renderStream(language, config) {
 <title>${t('Стрим с байка','Live ride')} · WENSDAY</title>
 <meta name="description" content="${t('Еду по Бали, а вы выбираете дорогу. Смотрите стрим и собирайте километры вместе.','Ride with me in Bali. Watch the stream, pick a destination and fund the next ride together.')}">
 <link rel="canonical" href="${config.origin}${home}stream/"><meta property="og:image" content="${config.origin}/assets/hero-beach-ride.webp">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css?v=5">
-<script defer src="/countdown.js?v=1"></script><script defer src="/locale.js?v=3"></script><script defer src="/assets/leaflet/leaflet.js"></script><script type="module" src="/stream.js?v=5"></script><script type="module" src="/analytics.js?v=ride2"></script>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css?v=6">
+<script defer src="/countdown.js?v=1"></script><script defer src="/locale.js?v=3"></script><script defer src="/assets/leaflet/leaflet.js"></script><script type="module" src="/stream.js?v=6"></script><script type="module" src="/analytics.js?v=ride2"></script>
 </head><body data-api="${api}">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="twitch" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4.75 0 .5 4.25v15.5H6v4.2l4.22-4.2H14L23.5 10V0Zm1.6 1.7h15.4v7.55l-4.4 4.45H13l-3.87 3.91V13.7H6.35Zm5.05 3.1h1.85v5.2H11.4Zm5.2 0h1.85v5.2H16.6Z"/></symbol>
@@ -76,9 +76,9 @@ ${twitch?`<a class="twitch" data-track="stream-twitch" href="${twitch}" ${extern
 <form id="choose"><div id="edit"><div class="presets"></div><div class="money"><input id="custom" placeholder="${t('Своя сумма','Other amount')}" inputmode="decimal" maxlength="10" aria-label="${t('Сумма','Amount')}"><span>USDT</span></div></div>
 <p id="terms"></p><label for="contact">Telegram · ${t('по желанию','optional')}</label><input id="contact" placeholder="@username" maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false"><p>${t('Ник вижу только я. Хранится до 30 дней для личной благодарности.','Only I can see your handle. It stays on file up to 30 days for your thank-you.')}</p>
 <button class="cta" id="issue">${t('Получить реквизиты','Get payment details')}</button></form>
-<div id="transfer" hidden><div class="payment"><img src="/assets/travel-usdt-bep20.png" width="112" height="112" alt="BEP20 QR"><div><strong id="amount"></strong><button id="copyAmount">${t('Копировать сумму','Copy amount')}</button><div id="timer"></div></div></div>
+<div id="transfer" hidden><div class="payment"><img id="invoiceQR" src="/assets/travel-usdt-bep20.png" width="112" height="112" alt="BEP20 QR"><div><strong id="amount"></strong><button id="copyAmount">${t('Копировать сумму','Copy amount')}</button><div id="timer"></div></div></div>
 <code id="wallet"></code><button class="secondary" id="copyWallet">${t('Копировать адрес','Copy address')}</button>
-<p>${t('QR содержит адрес. Отправь точную сумму со всеми знаками после запятой. Последние цифры связывают платёж со счётом. Комиссия оплачивается отдельно. Используй кошелёк, который сохраняет все цифры.','QR contains the address. Send the exact amount with all decimal places. The last digits identify your payment. Pay fees separately. Use a wallet that preserves every digit.')}</p>
+<p id="paymentHint">${t('В QR только адрес. Скопируй сумму со всеми 8 знаками после запятой. Оплати комиссию отдельно. Если кошелёк округляет сумму, не отправляй перевод.','The QR only contains the address. Copy the amount with all 8 decimal places. Pay fees separately. If your wallet rounds the amount, do not send.')}</p>
 <label for="hash">${t('Хеш транзакции, если платёж задержался','Transaction hash if delayed')}</label><input id="hash" placeholder="0x…" autocomplete="off"><button class="cta" id="check">${t('Проверить перевод','Check payment')}</button></div>
 <p id="message" role="status"></p><a id="receipt" hidden ${external}>BscScan</a><a id="help" href="mailto:${config.contact.email}">${t('Помощь с переводом','Payment support')}</a></dialog>
 </body></html>`;

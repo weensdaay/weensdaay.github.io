@@ -107,3 +107,8 @@ YouTube data is extracted as JSON from `ytInitialData`, not evaluated as JavaScr
 - `assets/products/iconbeast-*.webp`: the project's own published editor screenshots from https://iconbeast.org/screenshots/mac-editor.webp and the corresponding iphone/android/windows-editor.webp assets. Local originals: IconBeast/Web/public/screenshots. Reduced and re-encoded as WebP.
 - Continuum preview: a lightweight HTML illustration of day/week/year planning, based on the current public app's visual language. Explicitly labelled “Демо-план” / “Demo plan”, with invented example tasks. No personal planner records, native profile, tokens or account screenshots used. Public destination verified from Sites metadata and its anonymous sign-in screen: https://continuum-mobile.zendard78.chatgpt.site/ .
 - Bali Trips has no deployed public application. https://weensdaay.github.io/bali-trips/ is a new public introduction to its prototype, with an explicit in-development status; it does not imply the complete travel app has launched.
+
+## Live ride
+
+- The channel owner supplied [weensdaay1 on Twitch](https://www.twitch.tv/weensdaay1).
+- The horn and Akrapovič exhaust in `assets/ride-klaxon.webp` and `assets/ride-akra.webp` are original AI-generated illustrations of the two stream actions. The sounds use synthesized Web Audio tones.

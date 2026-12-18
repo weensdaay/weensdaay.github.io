@@ -182,7 +182,7 @@ for (const language of ['ru','en']) {
   await fs.writeFile(path.join(betaDirectory, 'index.html'), renderContinuum(language, config));
 }
 await fs.writeFile(path.join(output,'stats.json'),JSON.stringify(stats)+'\n');
-for(const name of ['stream.css','stream.js','live.js','secure.js','countdown.js'])await fs.copyFile(path.join(root,'src',name),path.join(output,name));
+for(const name of ['stream.css','stream.js','ride-invoice.mjs','live.js','secure.js','countdown.js'])await fs.copyFile(path.join(root,'src',name),path.join(output,name));
 await Promise.all(['styles.css','continuum.css','continuum-film.js','continuum-showcase.js','continuum-tour.css','project-exhibits.js','continuum-demo.js','app.js','thanks.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
 await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true,filter:source=>!path.basename(source).startsWith('.')});
 await fs.writeFile(path.join(output,'.nojekyll'),'');

@@ -215,3 +215,10 @@ footer button{padding:0;font-size:.8rem;font-weight:500}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  #actionList .effect:hover .artboard{transform:translateY(-4px) scale(1.045) rotate(-1deg)}
 }
+#amount,#timer{font-variant-numeric:tabular-nums}
+#invoiceQR{aspect-ratio:1;object-fit:contain}
+#transfer #wallet{font-variant-ligatures:none;user-select:all;line-height:1.6}
+#paymentHint{font-size:.91rem}
+#timer{margin-top:4px}
+.payment:has(#invoiceQR[hidden]) #timer{color:#963719;font-weight:740;margin-top:7px}
+@media(max-width:370px){.payment{font-size:.98rem}#paymentHint{font-size:.84rem}#wallet{font-size:.85rem}}

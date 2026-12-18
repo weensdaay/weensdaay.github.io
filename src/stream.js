@@ -1,3 +1,5 @@
+import {createPaymentClock,validInvoice,matchesInvoice,verifiedTx,invoiceLifetime} from './ride-invoice.mjs';
+const paymentClock=createPaymentClock();
 const $=id=>document.getElementById(id);
 const en=document.documentElement.lang==='en';
 const t=(ru,eng)=>en?eng:ru;
@@ -18,6 +20,7 @@ const errors={
  range:t('Выбери маршрут от 50 метров или увеличь лимит.','Pick a route of at least 50 metres or increase the budget.'),
  road:t('Не нашёл проезд. Выбери точку ближе к дороге.','No route found. Choose a point closer to a road.'),
  changed:t('Цена изменилась. Обнови страницу.','The price changed. Refresh the page.'),
+ invoice:t('Реквизиты не прошли проверку. Не отправляй перевод. Попробуй позже.','The payment details could not be verified. Do not send funds. Try again later.'),
  mismatch:t('Сеть, сумма, адрес или время перевода не совпали. Если уже отправил, напиши мне с хешем.','The amount, network, address or time did not match. If you sent funds, contact me with the hash.'),
  hash:t('Хеш начинается с 0x и содержит ещё 64 символа.','The hash starts with 0x followed by 64 characters.'),
  used:t('Этот платёж уже учтён.','This transfer has already been counted.'),
@@ -314,6 +317,11 @@ async function refresh(){
  if(reading||document.hidden)return;reading=true;
  try{
   const received=await request('/state');
+  if(!document.hidden){
+   const resuming=paymentClock.now()===null;
+   paymentClock.update(received.now);
+   if(resuming){remember(historyList());updateInvoiceTime()}
+  }
   render({trail:[],arrivals:[],queue:[],...received});
  }catch{
   $('network').hidden=false;$('network').textContent=fallback;
@@ -321,9 +329,13 @@ async function refresh(){
  }finally{reading=false}
 }
 const modal=$('checkout');
-let order=null,draft=null,waiting=false,deadline;
+let order=null,draft=null,waiting=false,deadline,expiredNotice=false;
 const stored='wensday-ride-invoices';
-function historyList(){try{return JSON.parse(localStorage.getItem(stored)||'[]').filter(o=>o.expires>Date.now()-6*86400000)}catch{return []}}
+function historyList(){
+ const now=paymentClock.now();
+ try{return JSON.parse(localStorage.getItem(stored)||'[]').filter(o=>validInvoice(o)&&(now===null||o.expires>now-6*86400000&&o.expires<=now+invoiceLifetime+5000)).slice(0,12)}
+ catch{return []}
+}
 function remember(list){
  try{localStorage.setItem(stored,JSON.stringify(list.slice(0,12)))}catch{}
  $('resume').replaceChildren();
@@ -367,6 +379,8 @@ $('choose').onsubmit=async event=>{
  waiting=true;$('issue').disabled=true;$('message').textContent=t('Проверяю сеть…','Checking the network…');
  try{
   const record=await request('/invoice',{...input,cents,contact:$('contact').value.trim()});
+  if(!matchesInvoice(record,input.kind,cents))throw new Error(errors.invoice);
+  if(!document.hidden)paymentClock.update(record.now);
   document.dispatchEvent(new Event('ride-checkout'));
   record.title=title;
   remember([record,...historyList()]);
@@ -374,32 +388,44 @@ $('choose').onsubmit=async event=>{
  }catch(e){$('message').textContent=known(e)}finally{waiting=false;$('issue').disabled=false}
 };
 function showInvoice(item){
- if(item.wallet!=='0x9Ba866F6593c9E251082Ea33D373698b954978C1'||!/^\d+\.\d{8}$/.test(item.amount))return;
- order=item;
+ if(!validInvoice(item))return;
+ order=item;expiredNotice=false;
  $('choose').hidden=true;$('transfer').hidden=false;$('receipt').hidden=true;
  $('caption').textContent=item.title;$('amount').textContent=item.amount+' USDT';$('wallet').textContent=item.wallet;
  $('message').textContent=t('Жду подтверждения в сети…','Waiting for network confirmation…');$('hash').value='';
  if(!modal.open)modal.showModal();
- const tick=()=>{
-  const left=Math.ceil((item.expires-Date.now())/1000);
-  $('timer').textContent=left>0?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):t('Счёт истёк. Не отправляй средства.','Expired. Do not send funds.');
-  $('copyWallet').disabled=$('copyAmount').disabled=left<=0;
- };
- clearInterval(deadline);tick();deadline=setInterval(tick,1000);
+ clearInterval(deadline);updateInvoiceTime();deadline=setInterval(updateInvoiceTime,1000);
+}
+function updateInvoiceTime(){
+ if(!order)return false;
+ const now=paymentClock.now();
+ const left=now===null?null:Math.ceil((order.expires-now)/1000);
+ const available=left!==null&&left>0&&left<=invoiceLifetime/1000;
+ $('timer').textContent=available?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):
+   left===null?t('Проверяю срок счёта…','Checking invoice expiry…'):t('Счёт истёк. Не отправляй средства.','Invoice expired. Do not send funds.');
+ if(!expiredNotice&&left!==null&&!available){
+  expiredNotice=true;
+  $('message').textContent=t('Уже отправил? Вставь хеш и проверь перевод. Повторно платить не нужно.','Already sent? Paste the transaction hash to check. Do not pay twice.');
+ }
+ for(const id of ['invoiceQR','wallet','copyAmount','copyWallet','paymentHint'])$(id).hidden=!available;
+ $('copyWallet').disabled=$('copyAmount').disabled=!available;
+ return available;
 }
 async function copy(value){
+ if(!updateInvoiceTime())return;
  try{await navigator.clipboard.writeText(value);$('message').textContent=t('Скопировано.','Copied.')}
  catch{$('message').textContent=t('Выдели текст и скопируй вручную.','Select and copy the text manually.')}
 }
 $('copyAmount').onclick=()=>copy(order.amount);$('copyWallet').onclick=()=>copy(order.wallet);
 let checking=false;
 async function verify(manual){
- if(!order||checking||document.hidden||!manual&&Date.now()>order.expires+120000)return;
+ if(!order||checking||document.hidden||!manual&&(paymentClock.now()===null||paymentClock.now()>order.expires+120000))return;
  const current=order;checking=true;$('check').disabled=true;
  try{
   const result=await request('/check',{id:current.id,hash:manual?$('hash').value.trim():''});
   if(order!==current)return;
-  if(result.paid){
+  if(result.paid===true){
+   if(!verifiedTx(result.tx))throw new Error(errors.mismatch);
    $('transfer').hidden=true;$('receipt').href='https://bscscan.com/tx/'+result.tx;$('receipt').hidden=false;
    $('message').textContent=t('Спасибо! Перевод подтверждён. Заявка появилась у меня в пульте.','Thank you! Payment confirmed. Your request is in my inbox.');
    remember(historyList().filter(o=>o.id!==current.id));order=null;clearInterval(deadline);refresh();
@@ -410,5 +436,9 @@ async function verify(manual){
 $('check').onclick=()=>verify(true);
 setInterval(()=>verify(false),14000);
 setInterval(refresh,9000);
-document.addEventListener('visibilitychange',refresh);
-remember(historyList());updateMode();refresh();
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){paymentClock.pause();updateInvoiceTime()}
+ else refresh();
+});
+window.addEventListener('pageshow',event=>{if(event.persisted){paymentClock.pause();updateInvoiceTime();refresh()}});
+updateMode();refresh();
