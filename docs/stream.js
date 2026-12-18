@@ -9,6 +9,7 @@ const parse=value=>/^\d{1,7}([.,]\d{1,2})?$/.test(value.trim())?Math.round(Numbe
 const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
 const button=(title,handler)=>{const el=node('button',title);el.type='button';el.onclick=handler;return el};
 const errors={
+ moved:t('Старт изменился. Нажми на карту для нового расчёта.','The starting point changed. Tap the map for a new quote.'),
  offline:t('Эфир или показ района остановлен.','The stream or location sharing is paused.'),
  reserved:t('Часть суммы уже зарезервирована. Обнови страницу или выбери меньший взнос.','Some funds are already reserved. Refresh or choose a smaller contribution.'),
  expired:t('Срок расчёта истёк. Выбери точку снова.','The quote expired. Pick a destination again.'),
@@ -29,6 +30,7 @@ async function request(path,body){
  if(body)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const response=await fetch(document.body.dataset.api+path,options);
  const data=await response.json();
+ if(response.status===409)refresh();
  if(!response.ok)throw new Error(errors[data.error]||fallback);
  return data;
 }
@@ -42,7 +44,103 @@ const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoo
 let tileError=false;
 tiles.on('tileerror',()=>{if(!tileError){tileError=true;$('mapmsg').textContent=t('Карта загружается с перебоями. Проверь соединение.','Map tiles are slow to load. Check your connection.')}});
 $('center').onclick=()=>map.setView(reverse(from||[115.262,-8.507]),13);
+const satellite=L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',{
+  maxZoom:19,maxNativeZoom:14,attribution:'<a href="https://s2maps.eu/">Sentinel-2 · EOX</a> · <a href="https://routing.openstreetmap.de/">OSRM</a>'
+});
+const journey=L.layerGroup().addTo(map);
+let satelliteFailures=0,journeyKey='',previewTimeout;
+function switchMap(aerial){
+  const incoming=aerial?satellite:tiles,leaving=aerial?tiles:satellite;
+  if(map.hasLayer(incoming))return;
+  satelliteFailures=0;incoming.addTo(map);leaving.remove();
+  $('streets').setAttribute('aria-pressed',String(!aerial));
+  $('satellite').setAttribute('aria-pressed',String(aerial));
+  $('credits').hidden=!aerial;
+}
+$('streets').onclick=()=>switchMap(false);
+$('satellite').onclick=()=>switchMap(true);
+satellite.on('tileload',()=>{satelliteFailures=0});
+satellite.on('tileerror',()=>{
+ if(map.hasLayer(satellite)&&++satelliteFailures>=3){
+   switchMap(false);$('mapmsg').textContent=t('Снимки не загрузились. Вернул обычную карту.','Satellite imagery unavailable. Back to the street map.');
+ }
+});
+const view=(points,maxZoom=15)=>{
+ if(!points.length)return;
+ map.fitBounds(L.latLngBounds(points.map(reverse)),{paddingTopLeft:[50,69],paddingBottomRight:[50,74],maxZoom});
+};
+function overview(){
+ if(!state?.point)return;
+ view([state.point,...state.trail,...state.queue.flatMap(r=>[...r.path,r.destination]),...state.arrivals.map(r=>r.destination)],14);
+}
+$('allStops').onclick=overview;
+function line(points,color,opacity=1,dashArray=null){
+ if(points.length<2)return;
+ const path=points.map(reverse);
+ for(const [stroke,weight] of [['#fff',9],[color,5]]){
+  L.polyline(path,{interactive:false,weight,color:stroke,opacity,dashArray,lineCap:'round'}).addTo(journey);
+ }
+}
+function marker(route,label,kind,title,go){
+ const pin=L.marker(reverse(route.destination),{
+  keyboard:true,title,alt:title,riseOnHover:true,zIndexOffset:kind==='focus'?150:0,
+  icon:L.divIcon({className:'route-pin '+kind,html:String(label),iconSize:[30,30],iconAnchor:[15,15]})
+ }).addTo(journey);
+ pin.getElement()?.setAttribute('aria-label',title);
+ pin.on('click',go);
+}
+function inspectStop(route){
+ clearRoute();
+ view([...(route.path||[]),route.destination]);
+ $('mapmsg').textContent=t('Точка №','Stop ')+route.position+' · '+km(route.meters)+' · '+(route.arrived?t('пройдена','arrived'):!route.path.length?t('перестраиваю дорогу','updating directions'):t('оплачена','funded'));
+}
+function inspectGroup(route,scroll){
+ shared=true;clearRoute();
+ view([route.destination,...(state.start?[state.start]:[])]);
+ if(scroll)$('ride').scrollIntoView({block:'start'});
+ quote={...route,group:true};updateMode();
+ $('distance').textContent=km(route.meters);
+ $('cost').textContent=money(route.price-route.raised);
+ $('mapmsg').textContent=t('Осталось собрать ','Still needed ')+money(route.price-route.raised)+t('. Путь уточню после полной оплаты.','. I’ll confirm the road once funded.');
+}
+function drawJourney(data){
+ const key=JSON.stringify([data.trail,data.queue,data.arrivals,data.routes]);
+ if(journeyKey===key)return;
+ journeyKey=key;
+ journey.clearLayers();
+ const {trail,queue,arrivals,routes}=data;
+ $('journey').hidden=!(queue.length||arrivals.length||trail.length>1);
+ $('traceKey').hidden=trail.length<2;$('legKey').hidden=!queue.length;$('poolKey').hidden=!routes.length;
+ $('legend').hidden=trail.length<2&&!queue.length&&!routes.length;
+ let chunk=[];
+ for(const p of trail){
+   if(chunk.length&&map.distance(reverse(chunk.at(-1)),reverse(p))>5000){
+    line(chunk,'#cf562e',1,'5 9');chunk=[];
+   }
+   chunk.push(p);
+ }
+ line(chunk,'#cf562e',1,'5 9');
+ $('stopList').replaceChildren();
+ const progress=[];
+ if(arrivals.length)progress.push(t('Пройдено · ','Reached · ')+arrivals.length);
+ if(queue.length)progress.push(t('В пути к №','Heading for #')+queue[0].position);
+ $('progressText').textContent=progress.join('   /   ')||t('Путь с начала эфира','Ride so far');
+ for(const route of [...arrivals,...queue]){
+  const next=route===queue[0],kind=route.arrived?'arrived':next?'focus':'funded';
+  const title=(route.arrived?'✓ ':'')+'№'+route.position+' · '+(route.shared?t('Вместе','Shared'):t('Соло','Solo'));
+  if(!route.arrived)line(route.path,'#126751',next?1:.72);
+  const go=()=>inspectStop(route);
+  marker(route,route.position,kind,title,go);
+  const card=button('',go);card.className=kind;
+  card.append(node('b',title),node('span',!route.arrived&&!route.path.length?t('Обновляем путь','Recalculating'):km(route.meters)));
+  $('stopList').append(card);
+ }
+ for(const [i,r] of routes.entries())marker(r,'+'+(i+1),'pool',t('Сбор №','Shared #')+(i+1),()=>inspectGroup(r,false));
+ const current=$('stopList').querySelector('.focus');
+ if(current)$('stopList').scrollLeft=Math.max(0,current.offsetLeft-$('stopList').offsetLeft-8);
+}
 function clearRoute(){
+ clearTimeout(previewTimeout);
  requestNumber++;
  quote=null;
  for(const layer of [activeLine,destination])if(layer)layer.remove();
@@ -53,7 +151,7 @@ function updateMode(){
  $('solo').setAttribute('aria-pressed',String(!shared));$('together').setAttribute('aria-pressed',String(shared));
  $('instructions').textContent=shared?t('Поставь точку и внеси свою часть. После подтверждения другие зрители смогут присоединиться.','Drop a pin and chip in. Once confirmed, other viewers can join.'):t('Нажми на карту. Я покажу дорогу и цену за весь маршрут.','Tap a point on the map to see the road and the full price.');
  $('ridePay').disabled=!quote||quote.preview||!state?.point;
- $('ridePay').textContent=!state?.point?t('Оплата маршрута во время эфира','Route funding opens when live'):!quote?t('Выбери точку на карте','Pick a point on the map'):shared?t('Внести свою часть','Chip in'):t('Оплатить маршрут','Fund this route');
+ $('ridePay').textContent=!state?.point?state?.online?t('Ждём включения карты','Waiting for location'):t('Оплата маршрута во время эфира','Route funding opens when live'):!quote?t('Выбери точку на карте','Pick a point on the map'):shared?t('Внести свою часть','Chip in'):t('Оплатить маршрут','Fund this route');
  const limit=parse($('budget').value);
  $('range').textContent=limit&&state?t('До ','Up to ')+km(Math.floor(limit*1000/state.settings.rate)):t('Лимит можно пропустить.','Leave blank for the full route.');
 }
@@ -79,7 +177,10 @@ map.on('click',async event=>{
  try{
   const result=await request('/quote',{to:[event.latlng.lng,event.latlng.lat],budget,shared});
   if(revision!==requestNumber)return;
+  if(String(result.from)!==String(from)||result.preview===!!state.point){$('mapmsg').textContent=errors.moved;refresh();return}
   quote=result;showLine(quote);
+  document.dispatchEvent(new Event('ride-route'));
+  if(!quote.preview)previewTimeout=setTimeout(()=>{clearRoute();$('mapmsg').textContent=errors.expired},298000);
   $('mapmsg').textContent=[quote.limited?t('Показана часть пути в пределах лимита.','The line stops at your budget.'):null,quote.preview?t('Пример от центра Убуда. Оплата откроется, когда я включу карту.','Preview from central Ubud. Funding opens when I share my location.'):t('Цена зафиксирована на 5 минут.','Quote valid for five minutes.')].filter(Boolean).join(' ');
   updateMode();
  }catch(error){if(revision===requestNumber)$('mapmsg').textContent=known(error)}
@@ -101,11 +202,11 @@ function drawActions(){
 }
 function drawGroups(){
  $('groups').hidden=!state.routes.length;$('groupList').replaceChildren();
- for(const route of state.routes){
+ for(const [i,route] of state.routes.entries()){
   const box=node('article',''),progress=node('progress','');
   progress.max=route.price;progress.value=route.raised;
-  box.append(node('b',km(route.meters)+' · '+money(route.raised)+' / '+money(route.price)),progress,
-    button(t('На карте','View route'),()=>{shared=true;clearRoute();showLine(route);$('ride').scrollIntoView();$('mapmsg').textContent=t('Осталось собрать ','Still needed ')+money(route.price-route.raised)}),
+  box.append(node('b',t('Сбор №','Shared #')+(i+1)+' · '+km(route.meters)),node('p',money(route.raised)+' / '+money(route.price)),progress,
+    button(t('На карте','View pin'),()=>inspectGroup(route,true)),
     button(t('Присоединиться','Join ride'),()=>fundRide(route)));
   $('groupList').append(box);
  }
@@ -114,32 +215,51 @@ function render(data){
  const old=state;
  state=data;
  $('network').hidden=true;
- $('live').textContent=data.online?t('В эфире','Live now'):t('Вне эфира','Offline');
+ $('live').textContent=data.online?t('В прямом эфире','Live now'):t('Вне эфира','Offline');
  $('live').classList.toggle('on',data.online);
- $('location').textContent=data.point?t('Примерный район','Approximate area'):t('Пример · Убуд','Preview · Ubud');
+ $('location').textContent=data.point?(data.queue.length?t('Старт от №','Start at #')+data.queue.at(-1).position:t('Примерный район','Approximate area')):t('Пример · Убуд','Preview · Ubud');
  $('price').textContent=money(data.settings.rate)+t(' / км',' / km');
- const moved=String(old?.point)!==String(data.point)||!from;
- if(moved){
-  from=data.point||data.demo;
+ const move=String(old?.point)!==String(data.point)||!from;
+ const basis=data.start||data.point||data.demo;
+ const changed=String(from)!==String(basis)||Boolean(old?.point)!==Boolean(data.point);
+ from=basis;
+ if(move){
   start?.remove();area?.remove();
-  if(data.point)area=L.circle(reverse(from),{radius:800,color:'#263e32',weight:1,fillOpacity:.14}).addTo(map);
-  start=L.circleMarker(reverse(from),{radius:10,weight:4,color:'#192621',fillColor:'#d4fc59',fillOpacity:1}).addTo(map);
-  if(!old||!old.point||!data.point)map.setView(reverse(from),12);
-  if(!old||!old.point||!data.point)clearRoute();
+  const rider=reverse(data.point||data.demo);
+  if(data.point)area=L.circle(rider,{radius:800,color:'#263e32',weight:1,fillOpacity:.14,interactive:false}).addTo(map);
+  start=L.circleMarker(rider,{radius:10,weight:4,color:'#192621',fillColor:'#d4fc59',fillOpacity:1,interactive:false}).addTo(map);
+  if(!old||!old.point||!data.point)map.setView(rider,12);
+ }
+ if(quote?.group){
+  const target=data.routes.find(r=>r.id===quote.id);
+  if(!target)clearRoute();
+  else if(target.raised!==quote.raised)inspectGroup(target,false);
+ }else if(changed){
+  const stale=!!quote;clearRoute();
+  if(stale&&data.point)$('mapmsg').textContent=errors.moved;
  }
  const key=JSON.stringify([data.settings,data.online,data.routes]);
  if(key!==previous){drawActions();drawGroups();previous=key}
+ drawJourney(data);
+ if(data.queue.length&&!quote&&(!old?.point||old?.queue.at(-1)?.id!==data.queue.at(-1).id))overview();
  $('raised').textContent=money(data.bike.total);
  $('target').textContent=t('из ','of ')+money(data.settings.target);
  $('total').max=data.settings.target;$('total').value=data.bike.total;
  $('give').disabled=false;updateMode();
  clearTimeout(timer);
- if(data.online)timer=setTimeout(()=>render({...state,online:false,point:null,routes:[]}),Math.max(0,data.until-Date.now()));
+ if(data.online){
+   const end=data.point?Math.min(data.until,data.gpsUntil||data.until):data.until;
+   const delay=Math.max(0,Math.min(150000,end-data.now));
+   timer=setTimeout(()=>render({...state,now:end,online:data.until>end,point:null,start:null,routes:[],trail:[],queue:[],arrivals:[]}),delay);
+ }
 }
 let reading=false;
 async function refresh(){
  if(reading||document.hidden)return;reading=true;
- try{render(await request('/state'))}catch{
+ try{
+  const received=await request('/state');
+  render({trail:[],arrivals:[],queue:[],...received});
+ }catch{
   $('network').hidden=false;$('network').textContent=fallback;
   if(!state)$('live').textContent=t('Статус недоступен','Status unavailable');
  }finally{reading=false}
@@ -159,9 +279,10 @@ function openCheckout(input,title,limit){
  $('caption').textContent=title;
  $('choose').hidden=false;$('transfer').hidden=true;$('receipt').hidden=true;$('message').textContent='';
  $('edit').hidden=!limit;$('custom').value='';$('contact').value='';
- $('terms').textContent=limit?(input.kind==='bike'?t('От 0,01 USDT. Спасибо за поддержку!','From 0.01 USDT. Thanks for the support!'):t('Вклад до ','Contribute up to ')+money(limit)+t('. Если цель не соберётся, вклад останется донатом.','. Partial contributions remain donations.')):money(input.cents);
+ $('terms').textContent=limit?(input.kind==='bike'?t('От 0,01 USDT. Укажи Telegram, и я лично запишу тебе кружок со словами благодарности.','From 0.01 USDT. Leave a Telegram handle and I’ll send you a personal thank-you video.'):t('Вклад до ','Contribute up to ')+money(limit)+t('. Если цель не соберётся, вклад останется донатом.','. Partial contributions remain donations.')):money(input.cents);
  const presets=document.querySelector('.presets');presets.replaceChildren();
- if(limit)for(const cents of [...new Set([500,1000,2500,5000].map(v=>Math.min(v,limit)))])presets.append(button(money(cents),()=>{$('custom').value=String(cents/100)}));
+ presets.setAttribute('role','group');presets.setAttribute('aria-label',t('Сумма в USDT','Amount in USDT'));
+ if(limit)for(const cents of [...new Set([500,1000,2500,5000].map(v=>Math.min(v,limit)))])presets.append(button(format(cents/100),()=>{$('custom').value=String(cents/100)}));
  modal.showModal();
 }
 function fundRide(data){
@@ -181,6 +302,7 @@ $('choose').onsubmit=async event=>{
  waiting=true;$('issue').disabled=true;$('message').textContent=t('Проверяю сеть…','Checking the network…');
  try{
   const record=await request('/invoice',{...input,cents,contact:$('contact').value.trim()});
+  document.dispatchEvent(new Event('ride-checkout'));
   record.title=title;
   remember([record,...historyList()]);
   if(modal.open)showInvoice(record);
@@ -222,6 +344,6 @@ async function verify(manual){
 }
 $('check').onclick=()=>verify(true);
 setInterval(()=>verify(false),14000);
-setInterval(refresh,18000);
+setInterval(refresh,9000);
 document.addEventListener('visibilitychange',refresh);
 remember(historyList());updateMode();refresh();

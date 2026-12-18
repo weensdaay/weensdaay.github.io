@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self' https://i.ytimg.com/vi/; font-src 'self'; connect-src 'self' https://api.country.is{{analytics-connect}} https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/stats.json https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/vlogs.json; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self' https://i.ytimg.com/vi/; font-src 'self'; connect-src 'self' https://api.country.is{{analytics-connect}} https://wensday-ride.weensdaay.chatgpt.site/live https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/stats.json https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/vlogs.json; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{title}}</title>
@@ -26,14 +26,15 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/portrait.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="/styles.css?v=exhibit1">
+  <link rel="stylesheet" href="/styles.css?v=ride2">
   <script src="./locale.js" defer></script>
   <script src="./app.js" defer></script>
   <link rel="stylesheet" href="/continuum-tour.css?v=uhd1"><script src="/continuum-film.js?v=uhd1" type="module"></script><script src="/project-exhibits.js?v=1" type="module"></script>
   <script src="/thanks.js?v=studio5" type="module"></script>
   <script src="./vlogs.js" type="module"></script>
   <script src="./stats.js" type="module"></script>
-  <script src="./analytics.js" type="module"></script>
+  <script src="/live.js?v=2" defer></script>
+  <script src="/analytics.js?v=ride2" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -75,7 +76,7 @@
           <span class="eyebrow"><span class="status-dot"></span> ВСЕГДА ЛЮБОПЫТНО</span>
           <h1 id="hero-title">Понимать<br>больше.<br><em>Видеть дальше.</em></h1>
           <p class="hero-description">От бесконечности космоса<br class="desktop-break"> до дороги без плана.<br> Исследую. Снимаю. Создаю.</p>
-          <div class="hero-pair">{{telegram-hero}}<a class="stream-link" href="/stream/"><span class="radio-icon" aria-hidden="true"></span>Стримы <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+          <div class="hero-pair">{{telegram-hero}}<a class="stream-link" aria-live="polite" href="/stream/"><span class="radio-icon" aria-hidden="true"></span><span class="stream-label">Стрим</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
           <a class="hero-explore text-link" href="#worlds">Выбрать свой мир <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
         </div>
         <div class="hero-art" aria-label="Фотографии Андрея: закат, путешествия, мотоцикл">
@@ -189,7 +190,7 @@
     </footer>
   </main>
 
-  <div class="mobile-dock" aria-label="Быстрый доступ" inert><a href="#worlds">Все сети</a><a href="/stream/" class="stream-link"><span class="radio-icon" aria-hidden="true"></span>Стримы</a>{{telegram-mobile}}</div>
+  <div class="mobile-dock" aria-label="Быстрый доступ" inert><a href="#worlds">Все сети</a><a href="/stream/" class="stream-link"><span class="radio-icon" aria-hidden="true"></span><span class="stream-label">Стрим</span></a>{{telegram-mobile}}</div>
   <dialog id="soon-dialog" aria-labelledby="soon-title" aria-describedby="soon-description"><button class="dialog-close" type="button" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><span class="eyebrow">ПРОДОЛЖЕНИЕ СЛЕДУЕТ</span><svg class="dialog-star" aria-hidden="true"><use href="#i-star"/></svg><h2 id="soon-title">Скоро здесь.</h2><p id="soon-description">Эта история ещё готовится.<br>Загляни в уже открытые миры.</p><button class="dialog-action" type="button">Хорошо, буду ждать ↗</button></dialog>
   <div class="toast" role="status" aria-live="polite"></div>
 </body>

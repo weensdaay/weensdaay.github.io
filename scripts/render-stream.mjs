@@ -9,13 +9,13 @@ export function renderStream(language, config) {
   return `<!doctype html>
 <html lang="${language}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' https://tile.openstreetmap.org data:; connect-src ${api}; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' https://tile.openstreetmap.org https://tiles.maps.eox.at data:; connect-src 'self' ${api} https://wensday-analytics.zendard78.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#efede6">
-<title>${t('Стримы с байка','Live rides')} · WENSDAY</title>
-<meta name="description" content="${t('Еду по Бали, а вы выбираете дорогу. Смотрите стримы и собирайте километры вместе.','Ride with me in Bali. Watch the stream, pick a destination and fund the next ride together.')}">
+<title>${t('Стрим с байка','Live ride')} · WENSDAY</title>
+<meta name="description" content="${t('Еду по Бали, а вы выбираете дорогу. Смотрите стрим и собирайте километры вместе.','Ride with me in Bali. Watch the stream, pick a destination and fund the next ride together.')}">
 <link rel="canonical" href="${config.origin}${home}stream/"><meta property="og:image" content="${config.origin}/assets/hero-beach-ride.webp">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css">
-<script defer src="/assets/leaflet/leaflet.js"></script><script type="module" src="/stream.js"></script>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css?v=2">
+<script defer src="/assets/leaflet/leaflet.js"></script><script type="module" src="/stream.js?v=2"></script><script type="module" src="/analytics.js?v=ride2"></script>
 </head><body data-api="${api}">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="yt" viewBox="0 0 24 24"><path fill="currentColor" d="M23 6q-.3-2-3-2.4C16 3 8 3 4 3.6Q1 4 1 7a38 38 0 0 0 0 10q.3 3 3 3.3a78 78 0 0 0 16 0q3-.3 3-3.3a42 42 0 0 0 0-11M10 8l7 4-7 4Z" fill-rule="evenodd"/></symbol>
@@ -27,15 +27,20 @@ export function renderStream(language, config) {
 <main class="wrap"><section class="intro">
 <div class="lead">
 <div class="status"><span id="live" role="status">${t('Проверяю эфир…','Checking stream…')}</span><span>IRL / BALI</span></div>
-<h1>${t('Стримы<br><em>с байка.</em>','Live<br><em>rides.</em>')}</h1>
+<h1>${t('Стрим<br><em>с байка.</em>','Live<br><em>ride.</em>')}</h1>
 <p>${t('Я за рулём. Куда едем дальше — решаете вы.','I’m riding. You decide where we go next.')}</p>
-<div class="platforms"><a href="${config.science[0].url}/live" ${external}>${icon('yt')} YouTube ${chevron}</a><a href="${config.science[1].url}/live" ${external}>${icon('tt')} TikTok ${chevron}</a></div></div>
+<div class="platforms"><a data-track="stream-youtube" href="${config.science[0].url}/live" ${external}>${icon('yt')} YouTube ${chevron}</a><a data-track="stream-tiktok" href="${config.science[1].url}/live" ${external}>${icon('tt')} TikTok ${chevron}</a></div></div>
 <div class="photos" aria-hidden="true"><figure class="back"><img src="/assets/hero-lake-road.webp" alt=""></figure><figure class="front"><img src="/assets/hero-beach-ride.webp" alt=""></figure><div class="sticker">${icon('star')}<b>RIDE<br>WITH ME</b></div></div>
 </section>
 <div id="network" hidden role="status"></div>
 <section id="ride"><div class="titlebar"><h2>${t('Куда едем?','Where to?')}</h2><span id="price"></span></div>
+<div id="journey" hidden>
+ <div class="journey-head"><strong id="progressText"></strong><button type="button" id="allStops">${t('Весь путь','Full route')} <span aria-hidden="true">⤢</span></button></div>
+ <div id="stopList" aria-label="${t('Оплаченные точки','Funded stops')}"></div>
+</div>
 <div class="planner">
-<div class="mapwrap"><div id="map" aria-label="${t('Карта маршрута','Route map')}"></div><button type="button" id="center">${t('К старту','Recenter')}</button><span id="location"></span></div>
+<div class="mapwrap"><div id="map" aria-label="${t('Карта маршрута','Route map')}"></div><div class="map-modes" role="group" aria-label="${t('Вид карты','Map style')}"><button type="button" id="streets" aria-pressed="true">${t('Карта','Map')}</button><button type="button" id="satellite" aria-pressed="false">${t('Спутник','Satellite')}</button></div>
+<button type="button" id="center" aria-label="${t('К старту','Recenter')}" title="${t('К старту','Recenter')}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button><span id="location"></span></div>
 <div class="options"><div class="mode" role="group" aria-label="${t('Как собрать','Funding mode')}"><button id="solo" aria-pressed="true">${t('Соло','Solo')}</button><button id="together" aria-pressed="false">${t('Вместе','Together')}</button></div>
 <p id="instructions"></p>
 <label for="budget">${t('Лимит на маршрут','Route budget')}</label>
@@ -43,18 +48,21 @@ export function renderStream(language, config) {
 <p id="range"></p>
 <div class="result" aria-live="polite"><b id="distance">— ${t('км','km')}</b><b id="cost">— USDT</b></div>
 <p id="mapmsg" role="status"></p><button id="ridePay" class="cta" disabled>${t('Выбрать маршрут','Select route')}</button></div></div>
-<div class="route-notes"><p>${t('Старт округлён примерно до километра. Цена зависит от длины дороги. Если задал лимит, нажми на точку дальше — покажу, докуда хватит.','The starting area is rounded to about a kilometre. Pricing follows the road. Set a limit and tap a distant point to see how far it takes you.')}</p>
-<details><summary>${t('Как проходит поездка?','How does it work?')}</summary><p>${t('Вместе — это одна точка и несколько донатов. После первого подтверждённого взноса маршрут появляется у остальных зрителей. Отправляюсь, когда собрана вся сумма и проезд безопасен. Если доехать нельзя, предложу замену в эфире. Частичные взносы поддерживают поездку, даже если сбор не закроется. Автоматического возврата нет.','Contribute together towards one destination. The route appears for everyone after the first confirmed donation. I ride once it’s fully funded and safe. If the road is blocked, I’ll suggest an alternative live. Partial contributions support the ride even if the target isn’t reached. No automatic refunds.')}</p></details></div>
+<div class="map-key" hidden id="legend"><span id="traceKey">${t('Проехал · примерно','Travelled · approx.')}</span><span id="legKey">${t('Оплачено','Funded')}</span><span id="poolKey">${t('Идёт сбор','Open goal')}</span></div>
+<div id="credits" hidden><a href="https://s2maps.eu/" ${external}>Sentinel-2 cloudless</a> by <a href="https://eox.at/" ${external}>EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017) · <a href="https://creativecommons.org/licenses/by/4.0/" ${external}>CC BY 4.0</a></div>
+<div class="route-notes"><p>${t('На карте виден примерный район. Новую дорогу считаю от последней оплаченной точки. Задай лимит и нажми на карту, чтобы увидеть, докуда хватит.','My location is approximate. Each new leg starts at the last funded stop. Set a budget and tap the map to see how far it takes you.')}</p>
+<details><summary>${t('Как проходит поездка?','How does it work?')}</summary><p>${t('Вместе — это одна точка и несколько донатов. После первого подтверждённого взноса маршрут появляется у остальных зрителей. Очередь общая для «Соло» и «Вместе». Кто первым собрал всю сумму, тот едет первым. Если очередь изменилась во время оплаты, обновится дорога, а сумма останется прежней. Еду, когда это безопасно. Если доехать нельзя, предложу замену в эфире. Частичные взносы поддерживают поездку, даже если сбор не закроется. Автоматического возврата нет.','Contribute together towards one destination. The route appears for everyone after the first confirmed donation. Solo and shared rides enter the same queue in the order they’re fully funded. If the queue changes during payment, the road updates and your price stays the same. I ride when it’s safe. If the road is blocked, I’ll suggest an alternative live. Partial contributions support the ride even if the target isn’t reached. No automatic refunds.')}</p></details></div>
 <div id="groups" hidden><h3>${t('Собираем вместе','Shared rides')}</h3><div id="groupList"></div></div>
 </section>
 <section id="actions"><div class="titlebar"><h2>${t('В прямом эфире','On the road')}</h2></div><p id="availability"></p><div id="actionList"></div></section>
 <section id="bike"><div class="bike-copy"><div class="eyeline">${icon('star')} ${t('ОБЩАЯ ЦЕЛЬ','OUR GOAL')}</div>
 <h2>${t('На новый<br><em>мотоцикл.</em>','The next<br><em>motorbike.</em>')}</h2>
-<p>${t('Любая сумма приближает следующую поездку. Оставь свой Telegram при переводе — каждому запишу личное спасибо.','Every contribution brings the next ride closer. Leave your Telegram handle and I’ll record a personal thank-you for you.')}</p>
+<div class="round-thanks"><div class="bubble"><img loading="lazy" src="/assets/portrait.webp" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 12 21 5l-3 15-6-5-3 3v-4l8-6-10 5z"/></svg></div>
+<div><strong>${t('Запишу тебе личный кружок в Telegram','A personal Telegram video from me')}</strong><p>${t('За любую сумму. Оставь свой @ник при переводе, чтобы я мог тебя найти.','For any amount. Leave your @username when you donate so I can reach you.')}</p></div></div>
 <div class="progress-label"><b id="raised">—</b><span id="target">—</span></div><progress value="0" max="1" id="total"></progress><button class="cta" id="give" disabled>${t('Поддержать','Contribute')}</button></div>
 <img loading="lazy" src="/assets/night-ride.webp" alt="${t('На байке ночью','A night ride')}"></section>
 <div id="resume"></div></main>
-<footer class="wrap"><a href="${home}">WENSDAY</a><a href="${config.telegram}" ${external}>Telegram</a><a href="mailto:${config.contact.email}">${t('Помощь с донатом','Donation help')}</a></footer>
+<footer class="wrap"><a href="${home}">WENSDAY</a><a href="${config.telegram}" data-track="telegram" ${external}>Telegram</a><a data-track="contact-email" href="mailto:${config.contact.email}">${t('Помощь с донатом','Donation help')}</a><button data-analytics-opt-out data-enabled="${t('Отключить статистику','Opt out of analytics')}" data-disabled="${t('Включить статистику','Enable analytics')}"></button></footer>
 <dialog id="checkout" aria-labelledby="caption"><button id="cancel" aria-label="${t('Закрыть','Close')}">×</button>
 <small>USDT / BNB SMART CHAIN · BEP20</small><h3 id="caption"></h3>
 <form id="choose"><div id="edit"><div class="presets"></div><div class="money"><input id="custom" placeholder="${t('Своя сумма','Other amount')}" inputmode="decimal" maxlength="10" aria-label="${t('Сумма','Amount')}"><span>USDT</span></div></div>

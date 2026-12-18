@@ -61,7 +61,7 @@ const clipStrip = (items, label) => `<div class="clip-strip" data-clip-strip rol
   <div class="gallery-controls" hidden><span class="gallery-count" aria-hidden="true"></span><button type="button" data-step="-1" aria-label="Предыдущий кадр: ${esc(label)}">←</button><button type="button" data-step="1" aria-label="Следующий кадр: ${esc(label)}">→</button></div></div>`;
 const mailto = `mailto:${config.contact.email}?subject=${encodeURIComponent(config.contact.subject)}`;
 const quickLinks = [
-  {name:'Стримы',icon:'star',url:'/stream/',detail:'Выбрать маршрут эфира'},
+  {name:'Стрим',icon:'star',url:'/stream/',detail:'Выбрать маршрут эфира'},
   ...config.science.map(item => ({...item, name:`${item.name} · научпоп`, detail:'Научно-познавательный контент', soonName:item.name})),
   ...config.life.map(item => ({...item, name:`${item.name} · ${item.icon === 'youtube' ? 'влоги' : 'жизнь'}`,detail:'Путешествия и личный блог', soonName:item.name})),
   ...config.music.map(item => ({...item,detail:'Andry Wednesday · музыка'})),
@@ -142,7 +142,7 @@ html = html.replace(/\{\{([a-z-]+)\}\}/g, (_, key) => {
 if (analytics.endpoint && (!validUrl(analytics.endpoint) || new URL(analytics.endpoint).pathname !== '/v1/events')) throw new Error('Invalid analytics endpoint');
 // Stable destination IDs also survive cloning the infinite quick-link carousel.
 const trackedLinks = html => html.replace(/<a\b([^>]*?)href="([^"]+)"([^>]*)>/g,(match,before,href,after)=>{
-  const id=destinationID(href.replaceAll('&amp;','&'));
+  const id=href==='/stream/'?'stream-open':destinationID(href.replaceAll('&amp;','&'));
   return id ? `<a${before}href="${href}"${after} data-track="${esc(id)}">` : match;
 });
 html=trackedLinks(html);
@@ -182,7 +182,7 @@ for (const language of ['ru','en']) {
   await fs.writeFile(path.join(betaDirectory, 'index.html'), renderContinuum(language, config));
 }
 await fs.writeFile(path.join(output,'stats.json'),JSON.stringify(stats)+'\n');
-for(const name of ['stream.css','stream.js'])await fs.copyFile(path.join(root,'src',name),path.join(output,name));
+for(const name of ['stream.css','stream.js','live.js'])await fs.copyFile(path.join(root,'src',name),path.join(output,name));
 await Promise.all(['styles.css','continuum.css','continuum-film.js','continuum-showcase.js','continuum-tour.css','project-exhibits.js','continuum-demo.js','app.js','thanks.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
 await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true,filter:source=>!path.basename(source).startsWith('.')});
 await fs.writeFile(path.join(output,'.nojekyll'),'');

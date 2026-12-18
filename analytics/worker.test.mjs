@@ -295,3 +295,29 @@ test('private thank-you inbox, retries and expiry are independent of anonymous a
   await finished;
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM thanks_requests').get().n,0);
 });
+test('stream stats proofs are scoped, expire and do not allow browser reads',async t=>{
+  const {db}=database(t);
+  const handler=createHandler({now:()=>NOW});
+  const nonce='a'.repeat(32),range=7,at=NOW;
+  const raw=new TextEncoder(),key=await crypto.subtle.importKey('raw',raw.encode(TOKEN),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const sign=async n=>Buffer.from(await crypto.subtle.sign('HMAC',key,raw.encode('weensdaay.com/67/streams/v1:7:'+n+':'+nonce))).toString('hex');
+  const signature=await sign(NOW);
+  const send=(extra={},headers={})=>handler.fetch(new Request('https://collector.example/v1/streams/verify',{
+    method:'POST',headers:{'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.19',...headers},body:JSON.stringify({nonce,range,at,signature,...extra})}),env(db));
+  const good=await send();
+  assert.equal(good.status,204);
+  assert.equal(good.headers.get('X-Ride-Verified'),nonce);
+  assert.equal(good.headers.get('Access-Control-Allow-Origin'),null);
+  for(const bad of [{range:30},{nonce:'b'.repeat(32)},{signature:'0'.repeat(64)},{at:NOW-62000,signature:await sign(NOW-62000)}])
+    assert.equal((await send(bad)).status,403);
+  assert.equal((await send({},{Origin:ORIGIN})).status,403);
+});
+test('stream visits and platform clicks keep their actual landing page on the existing schema', async t=>{
+  const {db}=database(t);
+  const payload=batch();
+  payload.events=[{id:randomUUID(),page:'/en/stream/',type:'pageview'},{id:randomUUID(),page:'/en/stream/',type:'action',target:'stream-visit'},{id:randomUUID(),page:'/en/stream/',type:'click',target:'stream-youtube'}];
+  assert.equal(await ingest(db,validatePayload(payload),'ID',NOW),3);
+  const stats=await snapshot(db,7,NOW);
+  assert.deepEqual(stats.landingPages,[{path:'/en/stream/',views:1}]);
+  assert.equal(stats.destinations[0].clicks,1);assert.equal(stats.actions[0].events,1);
+});

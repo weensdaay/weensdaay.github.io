@@ -19,7 +19,7 @@ if (!optedOut() && settings.endpoint && trackingAllowed(navigator,location.hostn
     let session,queue=[],timer;
     try {session=JSON.parse(sessionStorage.getItem(storageKey));} catch {}
     const save=()=>{try {sessionStorage.setItem(storageKey,JSON.stringify(session));} catch {}};
-    const page=['/','/en/','/bali-trips/','/en/bali-trips/'].includes(location.pathname) ? location.pathname : '/';
+    const page=['/','/en/','/bali-trips/','/en/bali-trips/','/stream/','/en/stream/'].includes(location.pathname) ? location.pathname : '/';
     function activeSession() {
       const now=Date.now();
       if (!reusableSession(session,now)) session={id:crypto.randomUUID(),started:now,touched:now,...originAttribution};
@@ -48,7 +48,11 @@ if (!optedOut() && settings.endpoint && trackingAllowed(navigator,location.hostn
     }
     const once=new Set();
     const actionOnce=target=>{if(!once.has(target)){once.add(target);record('action',target);}};
-    const start=()=>{if(document.visibilityState==='visible'){record('pageview');document.removeEventListener('visibilitychange',start);}};
+    if(page.endsWith('/stream/')) {
+      document.addEventListener('ride-route',()=>actionOnce('stream-route'));
+      document.addEventListener('ride-checkout',()=>actionOnce('stream-checkout'));
+    }
+    const start=()=>{if(document.visibilityState==='visible'){record('pageview');if(page.endsWith('/stream/'))actionOnce('stream-visit');document.removeEventListener('visibilitychange',start);}};
     if(document.visibilityState==='visible')start();
     else document.addEventListener('visibilitychange',start);
     document.addEventListener('click',event=>{

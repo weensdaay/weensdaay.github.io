@@ -9,7 +9,7 @@ const MAX_EVENTS = 16;
 const SESSION_EVENT_LIMIT = 256;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const encoder = new TextEncoder();
-const pages = new Set(['/', '/en/', '/bali-trips/', '/en/bali-trips/']);
+const pages = new Set(['/', '/en/', '/bali-trips/', '/en/bali-trips/', '/stream/', '/en/stream/']);
 const devices = new Set(['mobile', 'tablet', 'desktop', 'unknown']);
 const sources = new Set(['instagram', 'tiktok', 'youtube', 'telegram', 'google', 'yandex', 'other', 'direct']);
 const accountPairs = new Set(['instagram-life', 'instagram-science', 'tiktok-life', 'tiktok-science',
@@ -23,6 +23,9 @@ const actions = new Map([
   ['scroll-25', 'Прочитано 25%'], ['scroll-50', 'Прочитано 50%'],
   ['scroll-75', 'Прочитано 75%'], ['scroll-100', 'Прочитано 100%'],
 ]);
+actions.set('stream-visit','Стрим · открытие');
+actions.set('stream-route','Стрим · выбор точки');
+actions.set('stream-checkout','Стрим · выставлен счёт');
 const sourceNames = Object.freeze({instagram:'Instagram', tiktok:'TikTok', youtube:'YouTube',
   telegram:'Telegram', google:'Google', yandex:'Яндекс', other:'Другие сайты', direct:'Прямой / неизвестно'});
 const accountNames = Object.freeze({
@@ -32,6 +35,10 @@ const accountNames = Object.freeze({
   'youtube-archive':'YouTube · архив', 'youtube-music':'YouTube · музыка', 'telegram-main':'Telegram',
 });
 const destinationNames = new Map(catalog.map(({id, name}) => [id, name]));
+
+destinationNames.set('stream-youtube','Стрим · YouTube');
+destinationNames.set('stream-tiktok','Стрим · TikTok');
+destinationNames.set('stream-open','Стрим · с главной');
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -109,7 +116,7 @@ async function readPayload(request, limit = MAX_BYTES) {
   const bytes = new Uint8Array(length); let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   let parsed;
-  try { parsed = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes)); }
+  try { parsed = JSON.parse(new TextDecoder('utf-8', {fatal:true,ignoreBOM:false}).decode(bytes)); }
   catch { throw new HttpError(400, 'Invalid JSON'); }
   return parsed;
 }
@@ -160,12 +167,13 @@ export async function ingest(db, payload, country, now) {
     WHERE EXISTS (SELECT 1 FROM json_each(?) AS incoming
       WHERE NOT EXISTS (SELECT 1 FROM events WHERE id = json_extract(incoming.value, '$.id')))`)
     .bind(sessionId, now, now, source, account, device, country, events[0].page, JSON.stringify(events))];
+  // Keep the actual landing URL on sessions. The events.page constraint only stores locale.
   for (const event of events) {
     statements.push(db.prepare(`INSERT OR IGNORE INTO events (id, session_id, received_at, type, page, target)
       SELECT ?, ?, ?, ?, ?, ?
       WHERE EXISTS (SELECT 1 FROM sessions WHERE id = ? AND last_at >= ? AND first_at >= ?)
         AND (SELECT COUNT(*) FROM events WHERE session_id = ?) < ?`)
-      .bind(event.id, sessionId, now, event.type, event.page, event.target, sessionId, now - 30 * 60_000,
+      .bind(event.id, sessionId, now, event.type, event.page.startsWith('/en/') ? '/en/' : '/', event.target, sessionId, now - 30 * 60_000,
         now - 4 * 60 * 60_000, sessionId, SESSION_EVENT_LIMIT));
   }
   statements.push(db.prepare(`UPDATE sessions SET last_at = COALESCE(
@@ -245,6 +253,20 @@ export function createHandler({now = () => Date.now()} = {}) {
       try {
         const url = new URL(request.url);
         const origin = request.headers.get('Origin');
+        if (url.pathname === '/v1/streams/verify') {
+          if (request.method !== 'POST' || origin || url.search || !env.READ_TOKEN || env.READ_TOKEN.length < 32) throw new HttpError(403, 'Forbidden');
+          requireBindings(env);
+          const time = now();
+          await rateLimit(request, env, time, 'stream');
+          const {range, at, nonce, signature} = await readPayload(request, 400);
+          if (![7,30,90].includes(range) || !Number.isSafeInteger(at) || Math.abs(time-at)>=60000 ||
+              !/^[a-f0-9]{32}$/.test(nonce) || !/^[a-f0-9]{64}$/.test(signature)) throw new HttpError(403, 'Forbidden');
+          const key = await crypto.subtle.importKey('raw',encoder.encode(env.READ_TOKEN),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+          const message = encoder.encode('weensdaay.com/67/streams/v1:'+range+':'+at+':'+nonce);
+          const bytes = Uint8Array.from(signature.match(/../g), b=>parseInt(b,16));
+          if (!await crypto.subtle.verify('HMAC',key,bytes,message)) throw new HttpError(403, 'Forbidden');
+          return response(204,null,null,{'X-Ride-Verified':nonce});
+        }
         if (url.pathname === '/health' && request.method === 'GET') {
           return response(200, {service:'wensday-analytics', schemaVersion:1});
         }

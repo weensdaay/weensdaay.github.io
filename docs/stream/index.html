@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' https://tile.openstreetmap.org data:; connect-src https://wensday-ride.weensdaay.chatgpt.site; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' https://tile.openstreetmap.org https://tiles.maps.eox.at data:; connect-src 'self' https://wensday-ride.weensdaay.chatgpt.site https://wensday-analytics.zendard78.workers.dev; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#efede6">
-<title>Стримы с байка · WENSDAY</title>
-<meta name="description" content="Еду по Бали, а вы выбираете дорогу. Смотрите стримы и собирайте километры вместе.">
+<title>Стрим с байка · WENSDAY</title>
+<meta name="description" content="Еду по Бали, а вы выбираете дорогу. Смотрите стрим и собирайте километры вместе.">
 <link rel="canonical" href="https://weensdaay.com/stream/"><meta property="og:image" content="https://weensdaay.com/assets/hero-beach-ride.webp">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css">
-<script defer src="/assets/leaflet/leaflet.js"></script><script type="module" src="/stream.js"></script>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css?v=2">
+<script defer src="/assets/leaflet/leaflet.js"></script><script type="module" src="/stream.js?v=2"></script><script type="module" src="/analytics.js?v=ride2"></script>
 </head><body data-api="https://wensday-ride.weensdaay.chatgpt.site">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="yt" viewBox="0 0 24 24"><path fill="currentColor" d="M23 6q-.3-2-3-2.4C16 3 8 3 4 3.6Q1 4 1 7a38 38 0 0 0 0 10q.3 3 3 3.3a78 78 0 0 0 16 0q3-.3 3-3.3a42 42 0 0 0 0-11M10 8l7 4-7 4Z" fill-rule="evenodd"/></symbol>
@@ -19,15 +19,20 @@
 <main class="wrap"><section class="intro">
 <div class="lead">
 <div class="status"><span id="live" role="status">Проверяю эфир…</span><span>IRL / BALI</span></div>
-<h1>Стримы<br><em>с байка.</em></h1>
+<h1>Стрим<br><em>с байка.</em></h1>
 <p>Я за рулём. Куда едем дальше — решаете вы.</p>
-<div class="platforms"><a href="https://www.youtube.com/@weensdaay/live" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#yt"/></svg> YouTube <span aria-hidden="true">↗</span></a><a href="https://www.tiktok.com/@weensdaay/live" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#tt"/></svg> TikTok <span aria-hidden="true">↗</span></a></div></div>
+<div class="platforms"><a data-track="stream-youtube" href="https://www.youtube.com/@weensdaay/live" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#yt"/></svg> YouTube <span aria-hidden="true">↗</span></a><a data-track="stream-tiktok" href="https://www.tiktok.com/@weensdaay/live" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#tt"/></svg> TikTok <span aria-hidden="true">↗</span></a></div></div>
 <div class="photos" aria-hidden="true"><figure class="back"><img src="/assets/hero-lake-road.webp" alt=""></figure><figure class="front"><img src="/assets/hero-beach-ride.webp" alt=""></figure><div class="sticker"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#star"/></svg><b>RIDE<br>WITH ME</b></div></div>
 </section>
 <div id="network" hidden role="status"></div>
 <section id="ride"><div class="titlebar"><h2>Куда едем?</h2><span id="price"></span></div>
+<div id="journey" hidden>
+ <div class="journey-head"><strong id="progressText"></strong><button type="button" id="allStops">Весь путь <span aria-hidden="true">⤢</span></button></div>
+ <div id="stopList" aria-label="Оплаченные точки"></div>
+</div>
 <div class="planner">
-<div class="mapwrap"><div id="map" aria-label="Карта маршрута"></div><button type="button" id="center">К старту</button><span id="location"></span></div>
+<div class="mapwrap"><div id="map" aria-label="Карта маршрута"></div><div class="map-modes" role="group" aria-label="Вид карты"><button type="button" id="streets" aria-pressed="true">Карта</button><button type="button" id="satellite" aria-pressed="false">Спутник</button></div>
+<button type="button" id="center" aria-label="К старту" title="К старту"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button><span id="location"></span></div>
 <div class="options"><div class="mode" role="group" aria-label="Как собрать"><button id="solo" aria-pressed="true">Соло</button><button id="together" aria-pressed="false">Вместе</button></div>
 <p id="instructions"></p>
 <label for="budget">Лимит на маршрут</label>
@@ -35,18 +40,21 @@
 <p id="range"></p>
 <div class="result" aria-live="polite"><b id="distance">— км</b><b id="cost">— USDT</b></div>
 <p id="mapmsg" role="status"></p><button id="ridePay" class="cta" disabled>Выбрать маршрут</button></div></div>
-<div class="route-notes"><p>Старт округлён примерно до километра. Цена зависит от длины дороги. Если задал лимит, нажми на точку дальше — покажу, докуда хватит.</p>
-<details><summary>Как проходит поездка?</summary><p>Вместе — это одна точка и несколько донатов. После первого подтверждённого взноса маршрут появляется у остальных зрителей. Отправляюсь, когда собрана вся сумма и проезд безопасен. Если доехать нельзя, предложу замену в эфире. Частичные взносы поддерживают поездку, даже если сбор не закроется. Автоматического возврата нет.</p></details></div>
+<div class="map-key" hidden id="legend"><span id="traceKey">Проехал · примерно</span><span id="legKey">Оплачено</span><span id="poolKey">Идёт сбор</span></div>
+<div id="credits" hidden><a href="https://s2maps.eu/" target="_blank" rel="noopener noreferrer">Sentinel-2 cloudless</a> by <a href="https://eox.at/" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></div>
+<div class="route-notes"><p>На карте виден примерный район. Новую дорогу считаю от последней оплаченной точки. Задай лимит и нажми на карту, чтобы увидеть, докуда хватит.</p>
+<details><summary>Как проходит поездка?</summary><p>Вместе — это одна точка и несколько донатов. После первого подтверждённого взноса маршрут появляется у остальных зрителей. Очередь общая для «Соло» и «Вместе». Кто первым собрал всю сумму, тот едет первым. Если очередь изменилась во время оплаты, обновится дорога, а сумма останется прежней. Еду, когда это безопасно. Если доехать нельзя, предложу замену в эфире. Частичные взносы поддерживают поездку, даже если сбор не закроется. Автоматического возврата нет.</p></details></div>
 <div id="groups" hidden><h3>Собираем вместе</h3><div id="groupList"></div></div>
 </section>
 <section id="actions"><div class="titlebar"><h2>В прямом эфире</h2></div><p id="availability"></p><div id="actionList"></div></section>
 <section id="bike"><div class="bike-copy"><div class="eyeline"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#star"/></svg> ОБЩАЯ ЦЕЛЬ</div>
 <h2>На новый<br><em>мотоцикл.</em></h2>
-<p>Любая сумма приближает следующую поездку. Оставь свой Telegram при переводе — каждому запишу личное спасибо.</p>
+<div class="round-thanks"><div class="bubble"><img loading="lazy" src="/assets/portrait.webp" alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 12 21 5l-3 15-6-5-3 3v-4l8-6-10 5z"/></svg></div>
+<div><strong>Запишу тебе личный кружок в Telegram</strong><p>За любую сумму. Оставь свой @ник при переводе, чтобы я мог тебя найти.</p></div></div>
 <div class="progress-label"><b id="raised">—</b><span id="target">—</span></div><progress value="0" max="1" id="total"></progress><button class="cta" id="give" disabled>Поддержать</button></div>
 <img loading="lazy" src="/assets/night-ride.webp" alt="На байке ночью"></section>
 <div id="resume"></div></main>
-<footer class="wrap"><a href="/">WENSDAY</a><a href="https://t.me/weensdaay1" target="_blank" rel="noopener noreferrer">Telegram</a><a href="mailto:comet-ode.9d@icloud.com">Помощь с донатом</a></footer>
+<footer class="wrap"><a href="/">WENSDAY</a><a href="https://t.me/weensdaay1" data-track="telegram" target="_blank" rel="noopener noreferrer">Telegram</a><a data-track="contact-email" href="mailto:comet-ode.9d@icloud.com">Помощь с донатом</a><button data-analytics-opt-out data-enabled="Отключить статистику" data-disabled="Включить статистику"></button></footer>
 <dialog id="checkout" aria-labelledby="caption"><button id="cancel" aria-label="Закрыть">×</button>
 <small>USDT / BNB SMART CHAIN · BEP20</small><h3 id="caption"></h3>
 <form id="choose"><div id="edit"><div class="presets"></div><div class="money"><input id="custom" placeholder="Своя сумма" inputmode="decimal" maxlength="10" aria-label="Сумма"><span>USDT</span></div></div>
