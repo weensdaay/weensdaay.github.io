@@ -227,11 +227,16 @@ function playSound(kind){
  else if(kind==='motor')for(const f of [51,78,105]){tone(f,f*2.1,0,.32,.062,'sawtooth');tone(f,f*2.85,.25,.48,.057,'triangle')}
  else tone(490,658,0,.26,.07,'sine');
 }
+// Let people try the two sound effects while waiting for the stream service.
+// Only a live server response can supply a price or start checkout.
+const previewActions=[{name:'Посигналить',en:'Honk the horn'},{name:'Подгазовать',en:'Rev the engine'}];
 function drawActions(){
+ const actions=state?.settings.actions??previewActions;
+ const live=!!state?.online;
  clearTimeout(openAfter);
  $('actionList').replaceChildren();
- $('availability').textContent=state.online?t('Выбери действие. Выполню на безопасной остановке после подтверждения перевода.','Pick an action. I’ll do it at a safe stop once the transfer is confirmed.'):t('Нажми, чтобы попробовать. Донаты за действия откроются в эфире.','Tap to preview. You can fund actions when I’m live.');
- for(const action of state.settings.actions){
+ $('availability').textContent=!state?t('Попробуй кнопки. Для доната нужна связь с эфиром.','Tap to try the effects. Donations need a connection to the stream.'):live?t('Выбери действие. Выполню на безопасной остановке после подтверждения перевода.','Pick an action. I’ll do it at a safe stop once the transfer is confirmed.'):t('Нажми, чтобы попробовать. Донаты за действия откроются в эфире.','Tap to preview. You can fund actions when I’m live.');
+ for(const action of actions){
   const label=action.name+' '+action.en;
   const kind=/сигнал|гудок|honk|horn/i.test(label)?'honk':/мотор|подгаз|газу|rev the|engine|exhaust/i.test(label)?'motor':'extra';
   const name=en?action.en:(action.name==='Звук мотора'?'Подгазовать':action.name);
@@ -239,7 +244,7 @@ function drawActions(){
    clearTimeout(openAfter);
    el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
    try{playSound(kind)}catch{}
-   if(state.online){
+   if(live&&state?.online){
     openAfter=setTimeout(()=>{
      if(!state.online||!state.settings.actions.some(a=>a.id===action.id)||modal.open)return;
      openCheckout({kind:'action',action:action.id,cents:action.price},name);
@@ -247,15 +252,16 @@ function drawActions(){
    }
   });
   el.className='effect '+kind;
-  el.setAttribute('aria-label',name+' · '+money(action.price)+(state.online?'':t(' · попробовать',' · preview')));
+  const caption=state?money(action.price):t('Проба','Preview');
+  el.setAttribute('aria-label',name+' · '+caption+(state&&!live?t(' · попробовать',' · preview'):''));
   const art=$(kind+'-art').content.cloneNode(true);
   const fig=node('span','');fig.className='artboard';fig.setAttribute('aria-hidden','true');
   fig.append(art);
-  const cost=node('strong',money(action.price));
+  const cost=node('strong',caption);
   const title=node('span',name);title.className='toy-title';
   el.append(fig,title,cost);$('actionList').append(el);
  }
- $('actions').hidden=!state.settings.actions.length;
+ $('actions').hidden=!actions.length;
 }
 function drawGroups(){
  $('groups').hidden=!state.routes.length;$('groupList').replaceChildren();
@@ -441,4 +447,4 @@ document.addEventListener('visibilitychange',()=>{
  else refresh();
 });
 window.addEventListener('pageshow',event=>{if(event.persisted){paymentClock.pause();updateInvoiceTime();refresh()}});
-updateMode();refresh();
+drawActions();updateMode();refresh();
