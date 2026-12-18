@@ -75,7 +75,7 @@
           <span class="eyebrow"><span class="status-dot"></span> ВСЕГДА ЛЮБОПЫТНО</span>
           <h1 id="hero-title">Понимать<br>больше.<br><em>Видеть дальше.</em></h1>
           <p class="hero-description">От бесконечности космоса<br class="desktop-break"> до дороги без плана.<br> Исследую. Снимаю. Создаю.</p>
-          {{telegram-hero}}
+          <div class="hero-pair">{{telegram-hero}}<a class="stream-link" href="/stream/"><span class="radio-icon" aria-hidden="true"></span>Стримы <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
           <a class="hero-explore text-link" href="#worlds">Выбрать свой мир <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
         </div>
         <div class="hero-art" aria-label="Фотографии Андрея: закат, путешествия, мотоцикл">
@@ -189,7 +189,7 @@
     </footer>
   </main>
 
-  <div class="mobile-dock" aria-label="Быстрый доступ" inert><a href="#worlds">Все сети <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>{{telegram-mobile}}</div>
+  <div class="mobile-dock" aria-label="Быстрый доступ" inert><a href="#worlds">Все сети</a><a href="/stream/" class="stream-link"><span class="radio-icon" aria-hidden="true"></span>Стримы</a>{{telegram-mobile}}</div>
   <dialog id="soon-dialog" aria-labelledby="soon-title" aria-describedby="soon-description"><button class="dialog-close" type="button" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><span class="eyebrow">ПРОДОЛЖЕНИЕ СЛЕДУЕТ</span><svg class="dialog-star" aria-hidden="true"><use href="#i-star"/></svg><h2 id="soon-title">Скоро здесь.</h2><p id="soon-description">Эта история ещё готовится.<br>Загляни в уже открытые миры.</p><button class="dialog-action" type="button">Хорошо, буду ждать ↗</button></dialog>
   <div class="toast" role="status" aria-live="polite"></div>
 </body>

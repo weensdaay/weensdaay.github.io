@@ -1,5 +1,6 @@
 // English copy for the static /en/ page. Keep release and channel identities intact.
 export default {
+  'Стримы':'Streams', 'Выбрать маршрут эфира':'Pick the next ride',
   'От планов на год до записи в дневнике. Всё, к чему хочется вернуться, в одном месте.':'From a plan for the year to a few lines in your journal. A place for everything you want to come back to.',
   'Круговой календарь в Continuum':'The year wheel in Continuum',
   'Редактор цели':'Goal editor', 'Прогресс дня':'Daily progress', 'Ритм дня':'Day rhythm', 'На телефоне':'On mobile', 'На весь экран':'Full screen', 'Continuum · демоданные':'Continuum · demo data',

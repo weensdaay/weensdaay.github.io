@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' https://tile.openstreetmap.org data:; connect-src https://wensday-ride.weensdaay.chatgpt.site; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#efede6">
+<title>Live rides · WENSDAY</title>
+<meta name="description" content="Ride with me in Bali. Watch the stream, pick a destination and fund the next ride together.">
+<link rel="canonical" href="https://weensdaay.github.io/en/stream/"><meta property="og:image" content="https://weensdaay.github.io/assets/hero-beach-ride.webp">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css">
+<script defer src="/assets/leaflet/leaflet.js"></script><script type="module" src="/stream.js"></script>
+</head><body data-api="https://wensday-ride.weensdaay.chatgpt.site">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="yt" viewBox="0 0 24 24"><path fill="currentColor" d="M23 6q-.3-2-3-2.4C16 3 8 3 4 3.6Q1 4 1 7a38 38 0 0 0 0 10q.3 3 3 3.3a78 78 0 0 0 16 0q3-.3 3-3.3a42 42 0 0 0 0-11M10 8l7 4-7 4Z" fill-rule="evenodd"/></symbol>
+<symbol id="tt" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2h3c.5 3.2 2.3 5 5.3 5.3v3.8a9.4 9.4 0 0 1-5.6-1.9v6.3a7.1 7.1 0 1 1-8.4-7V12a3.5 3.5 0 1 0 4.6 3.3V2Z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2 7 7-4-4 7 7 2-7 2 4 7-7-4-2 7-2-7-7 4 4-7-7-2 7-2-4-7 7 4Z"/></symbol>
+</svg>
+<header class="wrap top"><a class="brand" href="/en/">WENSDAY<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#star"/></svg></a><nav><a href="#ride">Route</a><a href="#actions">Donations</a><a href="#bike">Bike fund</a></nav>
+<a class="lang" href="/stream/" lang="ru">RU</a></header>
+<main class="wrap"><section class="intro">
+<div class="lead">
+<div class="status"><span id="live" role="status">Checking stream…</span><span>IRL / BALI</span></div>
+<h1>Live<br><em>rides.</em></h1>
+<p>I’m riding. You decide where we go next.</p>
+<div class="platforms"><a href="https://www.youtube.com/@weensdaay/live" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#yt"/></svg> YouTube <span aria-hidden="true">↗</span></a><a href="https://www.tiktok.com/@weensdaay/live" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#tt"/></svg> TikTok <span aria-hidden="true">↗</span></a></div></div>
+<div class="photos" aria-hidden="true"><figure class="back"><img src="/assets/hero-lake-road.webp" alt=""></figure><figure class="front"><img src="/assets/hero-beach-ride.webp" alt=""></figure><div class="sticker"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#star"/></svg><b>RIDE<br>WITH ME</b></div></div>
+</section>
+<div id="network" hidden role="status"></div>
+<section id="ride"><div class="titlebar"><h2>Where to?</h2><span id="price"></span></div>
+<div class="planner">
+<div class="mapwrap"><div id="map" aria-label="Route map"></div><button type="button" id="center">Recenter</button><span id="location"></span></div>
+<div class="options"><div class="mode" role="group" aria-label="Funding mode"><button id="solo" aria-pressed="true">Solo</button><button id="together" aria-pressed="false">Together</button></div>
+<p id="instructions"></p>
+<label for="budget">Route budget</label>
+<div class="money"><input id="budget" type="text" inputmode="decimal" placeholder="No limit" maxlength="10"><span>USDT</span></div>
+<p id="range"></p>
+<div class="result" aria-live="polite"><b id="distance">— km</b><b id="cost">— USDT</b></div>
+<p id="mapmsg" role="status"></p><button id="ridePay" class="cta" disabled>Select route</button></div></div>
+<div class="route-notes"><p>The starting area is rounded to about a kilometre. Pricing follows the road. Set a limit and tap a distant point to see how far it takes you.</p>
+<details><summary>How does it work?</summary><p>Contribute together towards one destination. The route appears for everyone after the first confirmed donation. I ride once it’s fully funded and safe. If the road is blocked, I’ll suggest an alternative live. Partial contributions support the ride even if the target isn’t reached. No automatic refunds.</p></details></div>
+<div id="groups" hidden><h3>Shared rides</h3><div id="groupList"></div></div>
+</section>
+<section id="actions"><div class="titlebar"><h2>On the road</h2></div><p id="availability"></p><div id="actionList"></div></section>
+<section id="bike"><div class="bike-copy"><div class="eyeline"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#star"/></svg> OUR GOAL</div>
+<h2>The next<br><em>motorbike.</em></h2>
+<p>Every contribution brings the next ride closer. Leave your Telegram handle and I’ll record a personal thank-you for you.</p>
+<div class="progress-label"><b id="raised">—</b><span id="target">—</span></div><progress value="0" max="1" id="total"></progress><button class="cta" id="give" disabled>Contribute</button></div>
+<img loading="lazy" src="/assets/night-ride.webp" alt="A night ride"></section>
+<div id="resume"></div></main>
+<footer class="wrap"><a href="/en/">WENSDAY</a><a href="https://t.me/weensdaay1" target="_blank" rel="noopener noreferrer">Telegram</a><a href="mailto:comet-ode.9d@icloud.com">Donation help</a></footer>
+<dialog id="checkout" aria-labelledby="caption"><button id="cancel" aria-label="Close">×</button>
+<small>USDT / BNB SMART CHAIN · BEP20</small><h3 id="caption"></h3>
+<form id="choose"><div id="edit"><div class="presets"></div><div class="money"><input id="custom" placeholder="Other amount" inputmode="decimal" maxlength="10" aria-label="Amount"><span>USDT</span></div></div>
+<p id="terms"></p><label for="contact">Telegram · optional</label><input id="contact" placeholder="@username" maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false"><p>Only I can see your handle. It stays on file up to 30 days for your thank-you.</p>
+<button class="cta" id="issue">Get payment details</button></form>
+<div id="transfer" hidden><div class="payment"><img src="/assets/travel-usdt-bep20.png" width="112" height="112" alt="BEP20 QR"><div><strong id="amount"></strong><button id="copyAmount">Copy amount</button><div id="timer"></div></div></div>
+<code id="wallet"></code><button class="secondary" id="copyWallet">Copy address</button>
+<p>QR contains the address. Send the exact amount with all decimal places. The last digits identify your payment. Pay fees separately. Use a wallet that preserves every digit.</p>
+<label for="hash">Transaction hash if delayed</label><input id="hash" placeholder="0x…" autocomplete="off"><button class="cta" id="check">Check payment</button></div>
+<p id="message" role="status"></p><a id="receipt" hidden target="_blank" rel="noopener noreferrer">BscScan ↗</a><a id="help" href="mailto:comet-ode.9d@icloud.com">Payment support</a></dialog>
+</body></html>

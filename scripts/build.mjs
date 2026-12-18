@@ -61,6 +61,7 @@ const clipStrip = (items, label) => `<div class="clip-strip" data-clip-strip rol
   <div class="gallery-controls" hidden><span class="gallery-count" aria-hidden="true"></span><button type="button" data-step="-1" aria-label="Предыдущий кадр: ${esc(label)}">←</button><button type="button" data-step="1" aria-label="Следующий кадр: ${esc(label)}">→</button></div></div>`;
 const mailto = `mailto:${config.contact.email}?subject=${encodeURIComponent(config.contact.subject)}`;
 const quickLinks = [
+  {name:'Стримы',icon:'star',url:'/stream/',detail:'Выбрать маршрут эфира'},
   ...config.science.map(item => ({...item, name:`${item.name} · научпоп`, detail:'Научно-познавательный контент', soonName:item.name})),
   ...config.life.map(item => ({...item, name:`${item.name} · ${item.icon === 'youtube' ? 'влоги' : 'жизнь'}`,detail:'Путешествия и личный блог', soonName:item.name})),
   ...config.music.map(item => ({...item,detail:'Andry Wednesday · музыка'})),
@@ -82,7 +83,7 @@ const mixedLinks = quickLinks.map((item,index) => ({item,order:(index * 13) % qu
 const quickLink = item => {
   const available = item.url !== null;
   const tag = available ? 'a' : 'button';
-  const destination = item.url === mailto ? `href="${esc(mailto)}"` : available && validUrl(item.url) ? external(item.url) : soon(item.soonName || item.name);
+  const destination = item.url === mailto || item.url === '/stream/' ? `href="${esc(item.url)}"` : available && validUrl(item.url) ? external(item.url) : soon(item.soonName || item.name);
   return `<${tag} class="quick-chip" ${destination}>${icon(item.icon)}<span><strong>${esc(item.name)}</strong><small>${esc(item.detail)}</small></span>${available ? icon('arrow') : '<span class="soon-label">скоро</span>'}</${tag}>`;
 };
 
@@ -154,6 +155,8 @@ for (const [ru,en] of Object.entries(translations).sort((a,b)=>b[0].length-a[0].
   englishHtml = englishHtml.replaceAll(ru.includes('<br>') ? ru : esc(ru), en.includes('<br>') ? en : esc(en));
 }
 englishHtml = englishHtml.replace('<html lang="ru">','<html lang="en">')
+  .replaceAll('href="/stream/"','href="/en/stream/"')
+  .replaceAll(config.origin+'/stream/',config.origin+'/en/stream/')
   .replaceAll(`${config.origin}/bali-trips/`,`${config.origin}/en/bali-trips/`)
   .replaceAll(`${config.origin}/continuum/`,`${config.origin}/en/continuum/`)
   .replace('content="ru_RU"','content="en_US"')
@@ -169,17 +172,22 @@ if (!independentBaliApp) for (const language of ['ru','en']) {
   await fs.mkdir(directory,{recursive:true});
   await fs.writeFile(path.join(directory,'index.html'),renderBaliPreview(language,config));
 }
+const {renderStream} = await import('./render-stream.mjs');
 for (const language of ['ru','en']) {
+  const streamDirectory=path.join(output,language==='en'?'en/stream':'stream');
+  await fs.mkdir(streamDirectory,{recursive:true});
+  await fs.writeFile(path.join(streamDirectory,'index.html'),renderStream(language,config));
   const betaDirectory = path.join(output, language === 'en' ? 'en/continuum' : 'continuum');
   await fs.mkdir(betaDirectory, { recursive: true });
   await fs.writeFile(path.join(betaDirectory, 'index.html'), renderContinuum(language, config));
 }
 await fs.writeFile(path.join(output,'stats.json'),JSON.stringify(stats)+'\n');
+for(const name of ['stream.css','stream.js'])await fs.copyFile(path.join(root,'src',name),path.join(output,name));
 await Promise.all(['styles.css','continuum.css','continuum-film.js','continuum-showcase.js','continuum-tour.css','project-exhibits.js','continuum-demo.js','app.js','thanks.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
 await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true,filter:source=>!path.basename(source).startsWith('.')});
 await fs.writeFile(path.join(output,'.nojekyll'),'');
 if (!independentBaliApp) await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
-await fs.writeFile(path.join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/en/','/bali-trips/','/en/bali-trips/','/continuum/','/en/continuum/'].map(route=>`<url><loc>${esc(config.origin)}${route}</loc></url>`).join('')}</urlset>\n`);
+await fs.writeFile(path.join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/en/','/bali-trips/','/en/bali-trips/','/continuum/','/en/continuum/','/stream/','/en/stream/'].map(route=>`<url><loc>${esc(config.origin)}${route}</loc></url>`).join('')}</urlset>\n`);
 const securityMeta = html.match(/<meta http-equiv="Content-Security-Policy"[^>]+>/)[0];
 await fs.writeFile(path.join(output,'404.html'),`<!doctype html><html lang="ru"><meta charset="utf-8">${securityMeta}<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена — WENSDAY</title><link rel="stylesheet" href="/styles.css"><body><main class="not-found"><span class="eyebrow">404 / НЕМНОГО НЕ ТУДА</span><h1>Свернули<br>с маршрута.</h1><p>Этой страницы нет. Всё самое интересное — на главной.</p><a class="text-link" href="/">Вернуться к WENSDAY ↗</a></main></body></html>`);
 console.log('Built docs/ — static HTML, local assets, no runtime dependencies.');
