@@ -1,4 +1,4 @@
-export const accountPairs = Object.freeze({instagram:['science','life'],tiktok:['science','life'],youtube:['science','life','archive','music'],telegram:['main']});
+export const accountPairs = Object.freeze({instagram:['science','life'],tiktok:['science','life'],youtube:['science','life','archive','music'],telegram:['main'],twitch:['main']});
 const siteHosts = new Set(['weensdaay.com','www.weensdaay.com','weensdaay.github.io']);
 export function attribution(href,referrer='') {
   const params = new URL(href).searchParams;
@@ -7,7 +7,7 @@ export function attribution(href,referrer='') {
   let host='';
   try {host=new URL(referrer).hostname.toLowerCase();} catch {}
   const matches=domain=>host===domain||host.endsWith(`.${domain}`);
-  const source = matches('instagram.com') ? 'instagram' : matches('tiktok.com') ? 'tiktok' : matches('youtube.com') || matches('youtu.be') ? 'youtube' : matches('t.me') || matches('telegram.org') ? 'telegram' : matches('google.com') ? 'google' : matches('yandex.ru') || matches('yandex.com') ? 'yandex' : !host || siteHosts.has(host) ? 'direct' : 'other';
+  const source = matches('twitch.tv') ? 'twitch' : matches('instagram.com') ? 'instagram' : matches('tiktok.com') ? 'tiktok' : matches('youtube.com') || matches('youtu.be') ? 'youtube' : matches('t.me') || matches('telegram.org') ? 'telegram' : matches('google.com') ? 'google' : matches('yandex.ru') || matches('yandex.com') ? 'yandex' : !host || siteHosts.has(host) ? 'direct' : 'other';
   return {source,account:null};
 }
 export function deviceType(userAgent='',touchPoints=0) {

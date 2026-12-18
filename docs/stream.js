@@ -161,7 +161,12 @@ $('budget').oninput=clearRoute;
 function showLine(data){
  activeLine?.remove();destination?.remove();
  const path=data.path.map(reverse);
- activeLine=L.polyline(path,{color:'#283b71',weight:6,opacity:.95}).addTo(map);
+ activeLine=L.polyline(path,{color:'#283b71',weight:6,opacity:.95,interactive:false}).addTo(map);
+ const stroke=activeLine.getElement();
+ if(stroke&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&stroke.animate){
+  const len=stroke.getTotalLength();
+  if(len>0)stroke.animate([{strokeDasharray:len+' '+len,strokeDashoffset:len},{strokeDasharray:len+' '+len,strokeDashoffset:0}],{duration:560,easing:'cubic-bezier(.2,.7,.2,1)'});
+ }
  destination=L.circleMarker(path.at(-1),{radius:9,color:'#fff',weight:3,fillColor:'#ef5539',fillOpacity:1}).addTo(map);
  map.fitBounds(activeLine.getBounds(),{padding:[38,42],maxZoom:16});
  $('distance').textContent=km(data.meters);$('cost').textContent=money(data.price);
@@ -185,18 +190,67 @@ map.on('click',async event=>{
   updateMode();
  }catch(error){if(revision===requestNumber)$('mapmsg').textContent=known(error)}
 });
+let sound=false,context,openAfter;
+$('sound').onclick=()=>{
+ sound=!sound;
+ if(sound){
+  try {
+   context??=new (window.AudioContext||window.webkitAudioContext)();
+   context.resume().catch(()=>{});
+  }catch{sound=false}
+ }
+ $('sound').setAttribute('aria-pressed',String(sound));
+ $('sound').querySelector('span').textContent=sound?t('Звук вкл.','Sound on'):t('Звук выкл.','Sound off');
+};
+function playSound(kind){
+ if(!sound||!context)return;
+ if(context.state==='suspended')context.resume().catch(()=>{});
+ const time=context.currentTime;
+ function tone(f,peak,delay,duration,volume,type){
+  const o=context.createOscillator(),gain=context.createGain(),low=context.createBiquadFilter();
+  o.type=type;low.type='lowpass';low.frequency.value=kind==='motor'?660:1800;
+  o.frequency.setValueAtTime(f,time+delay);
+  o.frequency.exponentialRampToValueAtTime(peak,time+delay+duration*.38);
+  o.frequency.exponentialRampToValueAtTime(f*.94,time+delay+duration);
+  gain.gain.setValueAtTime(.0001,time+delay);
+  gain.gain.exponentialRampToValueAtTime(volume,time+delay+.022);
+  gain.gain.exponentialRampToValueAtTime(volume*.62,time+delay+duration*.64);
+  gain.gain.exponentialRampToValueAtTime(.0001,time+delay+duration);
+  o.connect(low);low.connect(gain);gain.connect(context.destination);
+  o.start(time+delay);o.stop(time+delay+duration);
+  o.onended=()=>{o.disconnect();low.disconnect();gain.disconnect()};
+ }
+ if(kind==='honk')for(const f of [392,494]){tone(f,f*1.02,0,.135,.045,'sawtooth');tone(f*1.07,f*1.08,.17,.26,.053,'sawtooth')}
+ else if(kind==='motor')for(const f of [51,78,105]){tone(f,f*2.1,0,.32,.062,'sawtooth');tone(f,f*2.85,.25,.48,.057,'triangle')}
+ else tone(490,658,0,.26,.07,'sine');
+}
 function drawActions(){
+ clearTimeout(openAfter);
  $('actionList').replaceChildren();
- $('availability').textContent=state.online?t('Выполню на безопасной остановке, когда увижу подтверждение.','I’ll do it at a safe stop once the transfer is confirmed.'):t('Действия откроются, когда начнётся стрим.','These actions open when I go live.');
+ $('availability').textContent=state.online?t('Выбери действие. Выполню на безопасной остановке после подтверждения перевода.','Pick an action. I’ll do it at a safe stop once the transfer is confirmed.'):t('Нажми, чтобы попробовать. Донаты за действия откроются в эфире.','Tap to preview. You can fund actions when I’m live.');
  for(const action of state.settings.actions){
-  const name=en?action.en:action.name;
-  const el=button('',()=>openCheckout({kind:'action',action:action.id,cents:action.price},name));
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
-  const shape=document.createElementNS(svg.namespaceURI,'path');
-  shape.setAttribute('d',action.id==='horn'?'M3 10h4l6-5v14l-6-5H3z M16 9q3 3 0 6 M19 6q6 6 0 12':action.id==='engine'?'M3 17a10 10 0 1 1 18 0H3z M12 14l5-6 M6 13h1 M12 6v1':'M12 3v18M3 12h18M6 6l12 12M18 6 6 18');
-  for(const [key,val] of Object.entries({fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linejoin':'round','stroke-linecap':'round'}))shape.setAttribute(key,val);
-  svg.append(shape);el.append(svg,node('span',name),node('strong',money(action.price)));el.disabled=!state.online;$('actionList').append(el);
+  const label=action.name+' '+action.en;
+  const kind=/сигнал|гудок|honk|horn/i.test(label)?'honk':/мотор|подгаз|газу|rev the|engine|exhaust/i.test(label)?'motor':'extra';
+  const name=en?action.en:(action.name==='Звук мотора'?'Подгазовать':action.name);
+  const el=button('',()=>{
+   clearTimeout(openAfter);
+   el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+   try{playSound(kind)}catch{}
+   if(state.online){
+    openAfter=setTimeout(()=>{
+     if(!state.online||!state.settings.actions.some(a=>a.id===action.id)||modal.open)return;
+     openCheckout({kind:'action',action:action.id,cents:action.price},name);
+    },matchMedia('(prefers-reduced-motion:reduce)').matches?0:370);
+   }
+  });
+  el.className='effect '+kind;
+  el.setAttribute('aria-label',name+' · '+money(action.price)+(state.online?'':t(' · попробовать',' · preview')));
+  const art=$(kind+'-art').content.cloneNode(true);
+  const fig=node('span','');fig.className='artboard';fig.setAttribute('aria-hidden','true');
+  fig.append(art);
+  const cost=node('strong',money(action.price));
+  const title=node('span',name);title.className='toy-title';
+  el.append(fig,title,cost);$('actionList').append(el);
  }
  $('actions').hidden=!state.settings.actions.length;
 }
@@ -214,6 +268,7 @@ function drawGroups(){
 function render(data){
  const old=state;
  state=data;
+ window.updateRideClock?.(data);
  $('network').hidden=true;
  $('live').textContent=data.online?t('В прямом эфире','Live now'):t('Вне эфира','Offline');
  $('live').classList.toggle('on',data.online);
@@ -238,8 +293,9 @@ function render(data){
   const stale=!!quote;clearRoute();
   if(stale&&data.point)$('mapmsg').textContent=errors.moved;
  }
- const key=JSON.stringify([data.settings,data.online,data.routes]);
- if(key!==previous){drawActions();drawGroups();previous=key}
+ const key=JSON.stringify([data.settings.actions,data.online]);
+ if(key!==previous){drawActions();previous=key}
+ if(!old||JSON.stringify(data.routes)!==JSON.stringify(old.routes))drawGroups();
  drawJourney(data);
  if(data.queue.length&&!quote&&(!old?.point||old?.queue.at(-1)?.id!==data.queue.at(-1).id))overview();
  $('raised').textContent=money(data.bike.total);
@@ -282,7 +338,16 @@ function openCheckout(input,title,limit){
  $('terms').textContent=limit?(input.kind==='bike'?t('От 0,01 USDT. Укажи Telegram, и я лично запишу тебе кружок со словами благодарности.','From 0.01 USDT. Leave a Telegram handle and I’ll send you a personal thank-you video.'):t('Вклад до ','Contribute up to ')+money(limit)+t('. Если цель не соберётся, вклад останется донатом.','. Partial contributions remain donations.')):money(input.cents);
  const presets=document.querySelector('.presets');presets.replaceChildren();
  presets.setAttribute('role','group');presets.setAttribute('aria-label',t('Сумма в USDT','Amount in USDT'));
- if(limit)for(const cents of [...new Set([500,1000,2500,5000].map(v=>Math.min(v,limit)))])presets.append(button(format(cents/100),()=>{$('custom').value=String(cents/100)}));
+ if(limit)for(const cents of [...new Set([500,1000,2500,5000].map(v=>Math.min(v,limit)))]){
+  const option=button('',()=>{$('custom').value=String(cents/100);markPreset()});
+  option.dataset.cents=String(cents);option.setAttribute('aria-pressed','false');
+  option.append(node('b',format(cents/100)),node('span','USDT'));presets.append(option);
+ }
+ function markPreset(){
+  const cents=parse($('custom').value);
+  for(const child of presets.children)child.setAttribute('aria-pressed',String(+child.dataset.cents===cents));
+ }
+ $('custom').oninput=markPreset;
  modal.showModal();
 }
 function fundRide(data){

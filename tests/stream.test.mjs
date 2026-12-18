@@ -35,3 +35,52 @@ test('Status is independent of local clock, expires safely and uses no cookies o
  timers.find(([_,delay])=>delay>30000)[0]();
  assert(!on);assert.equal(label.textContent,'Стрим');
 });
+
+test('Stream platforms have the confirmed Twitch channel first and no sticker arrows in either language',async()=>{
+ for(const lang of ['', 'en/']){
+  const html=await read(lang+'stream/index.html');
+  const links=html.split('<div class="platforms">')[1].split('</div>')[0];
+  assert.match(links,/class="twitch" data-track="stream-twitch" href="https:\/\/www\.twitch\.tv\/weensdaay1"/);
+  assert.deepEqual(Array.from(links.matchAll(/data-track="stream-([a-z]+)"/g),m=>m[1]),['twitch','youtube','tiktok']);
+  assert(!/↗|arrow|disabled/.test(links));
+  for(const image of ['akra','klaxon']){
+   assert(html.includes('/assets/ride-'+image+'.webp'));
+   const file=await readFile(new URL('../docs/assets/ride-'+image+'.webp',import.meta.url));
+   assert.equal(file.toString('ascii',8,12),'WEBP');assert(file.length<120000);
+  }
+  assert(html.includes('data-countdown') && (await read(lang+'index.html')).includes('data-countdown'));
+ }
+});
+
+test('Countdown uses server time, waits for live, and clears on start, cancellation or stale date',async()=>{
+ const script=await read('countdown.js');
+ for(const lang of ['ru','en']){
+  let tick;
+  const parts={time:{},b:{},strong:{}};
+  const panel={hidden:true,querySelector:id=>parts[id]};
+  const env={document:{documentElement:{lang},querySelector:()=>panel,addEventListener(){}},window:{},setTimeout:fn=>{tick=fn},clearTimeout(){},Date:class extends Date{static now(){return 9999999000}}};
+  runInNewContext(script,env);
+  const clock=env.window.updateRideClock,now=1800000000000;
+  clock({now,nextAt:now+90061000});
+  assert.equal(panel.hidden,false);
+  assert.equal(parts.strong.textContent,lang==='ru'?'1 д 01:01:01':'1d 01:01:01');
+  assert.equal(parts.time.dateTime,new Date(now+90061000).toISOString());
+  tick();
+  clock({now,nextAt:now});assert.equal(parts.strong.textContent,lang==='ru'?'Ждём начала':'Any moment');
+  clock({now,nextAt:now,online:true});assert(panel.hidden);
+  clock({now,nextAt:now-21600000});assert(panel.hidden);
+  clock({now,nextAt:now+1000});assert(!panel.hidden);
+  clock({now,nextAt:null});assert(panel.hidden);
+ }
+});
+
+test('Legacy HTTP on our domain preserves query and fragment, local previews stay local',async()=>{
+ const script=await read('secure.js');
+ for(const host of ['weensdaay.com','www.weensdaay.com','127.0.0.1','example.org']){
+  let redirected=null;
+  const location=new URL('http://'+host+'/stream/?utm_source=instagram#ride');
+  location.replace=url=>{redirected=url};
+  runInNewContext(script,{URL,location});
+  assert.equal(redirected,host.endsWith('weensdaay.com')?'https://weensdaay.com/stream/?utm_source=instagram#ride':null);
+ }
+});

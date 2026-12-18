@@ -44,3 +44,8 @@ test('every public outgoing link gets a known stable destination ID and no read 
   assert.doesNotMatch(html,/READ_TOKEN|RATE_SALT|Bearer\s+[A-Za-z0-9]/);
  }
 });
+test('Twitch attribution distinguishes a public stream tag from a plain referral',()=>{
+ assert.deepEqual(attribution('https://weensdaay.com/stream/?utm_source=twitch&utm_content=main'),{source:'twitch',account:'main'});
+ assert.deepEqual(attribution('https://weensdaay.com/stream/','https://www.twitch.tv/anychannel'),{source:'twitch',account:null});
+ assert.equal(attribution('https://weensdaay.com/stream/','https://faketwitch.tv/').source,'other');
+});

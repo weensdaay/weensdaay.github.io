@@ -5,6 +5,7 @@ export default {
   origin,
   title: 'WENSDAY — понимать больше, видеть дальше',
   description: 'Научпоп, путешествия, музыка Andry Wednesday и проекты Андрея Середы. Всё моё творчество — в одном месте.',
+  twitch: 'https://www.twitch.tv/weensdaay1',
   telegram: 'https://t.me/weensdaay1',
   contact: {
     email: 'comet-ode.9d@icloud.com',

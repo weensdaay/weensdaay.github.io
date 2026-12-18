@@ -1,12 +1,13 @@
 window.wensdayLocaleReady = (() => {
   'use strict';
+  const ride = /^\/(?:en\/)?stream\/(?:index\.html)?$/.test(new URL(location.href).pathname);
   const current = document.documentElement.lang;
   const choices = new Set(['ru','en']);
   const read = (storage,key) => { try { return window[storage].getItem(key); } catch { return null; } };
   const write = (storage,key,value) => { try { window[storage].setItem(key,value); } catch {} };
   const go = language => {
     if (!choices.has(language) || language === current) return;
-    const target = new URL(language === 'en' ? '/en/' : '/', location.origin);
+    const target = new URL((language === 'en' ? '/en/' : '/')+(ride ? 'stream/' : ''), location.origin);
     target.hash = location.hash;
     const source = new URL(location.href);
     // Keep only bounded campaign labels when choosing the other static language.
@@ -37,6 +38,8 @@ window.wensdayLocaleReady = (() => {
   if (current === 'en') return;
   const saved = read('localStorage','wensday-language');
   if (choices.has(saved)) { go(saved); return; }
+  // Prefer an explicit device language on a directly shared stream link.
+  if (ride && /^en(-|$)/i.test(navigator.languages?.[0] || navigator.language || '')) { go('en'); return; }
   const cached = read('sessionStorage','wensday-auto-language');
   if (choices.has(cached)) { go(cached); return; }
   const languages = navigator.languages || [navigator.language || 'en'];

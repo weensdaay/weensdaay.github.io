@@ -43,3 +43,10 @@ test('automatic language choice retains account attribution but drops arbitrary 
  const result=await visit({query:'?utm_source=instagram&utm_medium=social&utm_campaign=profile&utm_content=life&private=secret'});
  const url=new URL(result.redirects[0]);assert.equal(url.searchParams.get('utm_source'),'instagram');assert.equal(url.searchParams.get('utm_content'),'life');assert.equal(url.searchParams.has('private'),false);
 });
+test('Stream links preserve path and campaign, English devices and manual overrides work',async()=>{
+ const result=await visit({query:'stream/?utm_source=twitch&extra=ignore',browser:['en-GB'],country:'KZ'});
+ assert.deepEqual(result.redirects,['https://weensdaay.com/en/stream/?utm_source=twitch#music']);
+ assert.equal(result.requests,0);
+ const preferred=await visit({query:'stream/?lang=ru',browser:['en-US']});
+ assert.equal(preferred.requests,0);assert.deepEqual(preferred.redirects,[]);
+});

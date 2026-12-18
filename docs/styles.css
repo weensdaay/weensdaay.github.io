@@ -305,3 +305,24 @@ dialog{border:none;background:var(--paper);color:var(--ink);border-radius:10px;p
  .motion-paused .is-live *:before,.motion-paused .is-live *:after,.motion-paused .is-live:before{animation:none}
 }
 @media(max-width:359px){.mobile-dock .stream-link.is-live{gap:1px;font-size:12px}}
+.next-ride[hidden]{display:none!important}
+.next-ride{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;min-width:0;border:1px solid #c5cabe;background:#f8f7f1;border-radius:13px;padding:13px 16px;flex-wrap:wrap;color:#192621;max-width:475px}
+.next-ride span{display:grid;gap:3px;text-align:left;font-size:13px;line-height:1.23}
+.next-ride b{font-weight:760;letter-spacing:-.015em}
+.next-ride time{font-size:11px;color:#50625b;white-space:normal}
+.next-ride strong{letter-spacing:-.055em;font-size:clamp(18px,2vw,24px);font-weight:780;font-variant-numeric:tabular-nums;line-height:1.1}
+@media(max-width:600px){.next-ride{padding:11px 12px;max-width:none}.next-ride span{font-size:12px}.next-ride strong{font-size:18px}.next-ride time{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){.next-ride:not([hidden]){animation:clock-in .4s ease-out}@keyframes clock-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:none}}}
+ .line-arrow{width:1em;height:1em;display:inline-block;vertical-align:-.06em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+ .monogram .line-arrow{width:.56em;height:.56em;flex:none;translate:3px -5px;stroke-width:2.35}
+ .hero-pair .hero-telegram .icon:last-child{display:none}.hero-pair .hero-telegram span{margin-inline:0}
+ @media(prefers-reduced-motion:no-preference){.monogram .line-arrow{transition:transform .38s cubic-bezier(.2,.72,.2,1)}.monogram:hover .line-arrow{transform:translate(2px,-2px)}}
+.small-contact{display:none}
+@media(max-width:680px){
+ .site-header{grid-template-columns:auto minmax(0,1fr) auto auto}
+ .site-header>nav:first-of-type{justify-content:space-between}
+ .site-header .header-contact{display:none}
+ .small-contact{grid-column:2;grid-row:1;justify-self:end;display:inline-flex;align-items:center;min-height:42px;font-size:11px;font-weight:600;color:#52615b;padding-inline:3px 7px}
+ .site-header .language-switch{grid-column:3}
+ .site-header .motion-toggle{grid-column:4}
+}

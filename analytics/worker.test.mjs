@@ -315,9 +315,12 @@ test('stream stats proofs are scoped, expire and do not allow browser reads',asy
 test('stream visits and platform clicks keep their actual landing page on the existing schema', async t=>{
   const {db}=database(t);
   const payload=batch();
-  payload.events=[{id:randomUUID(),page:'/en/stream/',type:'pageview'},{id:randomUUID(),page:'/en/stream/',type:'action',target:'stream-visit'},{id:randomUUID(),page:'/en/stream/',type:'click',target:'stream-youtube'}];
-  assert.equal(await ingest(db,validatePayload(payload),'ID',NOW),3);
+  payload.source='twitch';payload.account='main';
+  payload.events=[{id:randomUUID(),page:'/en/stream/',type:'pageview'},{id:randomUUID(),page:'/en/stream/',type:'action',target:'stream-visit'},{id:randomUUID(),page:'/en/stream/',type:'click',target:'stream-youtube'},{id:randomUUID(),page:'/en/stream/',type:'click',target:'stream-twitch'}];
+  assert.equal(await ingest(db,validatePayload(payload),'ID',NOW),4);
   const stats=await snapshot(db,7,NOW);
   assert.deepEqual(stats.landingPages,[{path:'/en/stream/',views:1}]);
-  assert.equal(stats.destinations[0].clicks,1);assert.equal(stats.actions[0].events,1);
+  assert.equal(stats.sources[0].source,'twitch');assert.equal(stats.sources[0].account,'main');
+  assert.equal(stats.destinations.find(d=>d.name==='Стрим · Twitch')?.clicks,1);
+  assert.equal(stats.destinations.find(d=>d.name==='Стрим · YouTube')?.clicks,1);assert.equal(stats.actions[0].events,1);
 });

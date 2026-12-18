@@ -22,6 +22,7 @@
      const left=Math.min(150000,data.until-data.now)-(Date.now()-sent);
      clearTimeout(expiry);
      display(data.online===true&&left>0);
+     window.updateRideClock?.(data);
      if(active)expiry=setTimeout(()=>display(false),left);
    }catch{
      // Keep the normal link usable even if the status service cannot be reached.

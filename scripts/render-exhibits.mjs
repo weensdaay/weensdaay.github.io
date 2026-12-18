@@ -51,6 +51,6 @@ export function renderExhibits(en){
   </article>
   <a class="glow-card reveal" id="glowroster" href="${config.projects.glowroster}" ${external}>
    <div class="glow-brand"><span class="eyebrow">${t('КАТАЛОГ КРЕАТОРОВ · 18+','CREATOR DIRECTORY · 18+')}</span><h3>Glow<span>Roster</span></h3></div>
-   <div class="glow-invite"><p>${t('Помнишь только ник? Найди любимого креатора и собери все его соцсети и страницы подписки в одном месте.','Only remember a username? Find your favourite creator and see their social and subscription links in one place.')}</p><span class="glow-open">${t('Найти креатора','Find a creator')} ↗</span></div></a>
+   <div class="glow-invite"><p>${t('Помнишь только ник? Найди любимого креатора и собери все его соцсети и страницы подписки в одном месте.','Only remember a username? Find your favourite creator and see their social and subscription links in one place.')}</p><span class="glow-open">${t('Найти креатора','Find a creator')} <svg class="line-arrow" aria-hidden="true" viewBox="0 0 20 20"><path d="M3.5 16.5 16.5 3.5M5 3.5h11.5V15"/></svg></span></div></a>
  </div>`;
 }

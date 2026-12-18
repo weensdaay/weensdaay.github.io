@@ -11,9 +11,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const encoder = new TextEncoder();
 const pages = new Set(['/', '/en/', '/bali-trips/', '/en/bali-trips/', '/stream/', '/en/stream/']);
 const devices = new Set(['mobile', 'tablet', 'desktop', 'unknown']);
-const sources = new Set(['instagram', 'tiktok', 'youtube', 'telegram', 'google', 'yandex', 'other', 'direct']);
+const sources = new Set(['instagram', 'tiktok', 'youtube', 'telegram', 'twitch', 'google', 'yandex', 'other', 'direct']);
 const accountPairs = new Set(['instagram-life', 'instagram-science', 'tiktok-life', 'tiktok-science',
-  'youtube-life', 'youtube-science', 'youtube-archive', 'youtube-music', 'telegram-main']);
+  'youtube-life', 'youtube-science', 'youtube-archive', 'youtube-music', 'telegram-main','twitch-main']);
 const actions = new Map([
   ['section-science', 'Научпоп'], ['section-life', 'Путешествия и жизнь'],
   ['section-music', 'Музыка'], ['section-projects', 'Проекты'], ['section-stats', 'Статистика'],
@@ -27,15 +27,16 @@ actions.set('stream-visit','Стрим · открытие');
 actions.set('stream-route','Стрим · выбор точки');
 actions.set('stream-checkout','Стрим · выставлен счёт');
 const sourceNames = Object.freeze({instagram:'Instagram', tiktok:'TikTok', youtube:'YouTube',
-  telegram:'Telegram', google:'Google', yandex:'Яндекс', other:'Другие сайты', direct:'Прямой / неизвестно'});
+  telegram:'Telegram', twitch:'Twitch', google:'Google', yandex:'Яндекс', other:'Другие сайты', direct:'Прямой / неизвестно'});
 const accountNames = Object.freeze({
   'instagram-life':'Instagram · жизнь', 'instagram-science':'Instagram · научпоп',
   'tiktok-life':'TikTok · жизнь', 'tiktok-science':'TikTok · научпоп',
   'youtube-life':'YouTube · влоги', 'youtube-science':'YouTube · научпоп',
-  'youtube-archive':'YouTube · архив', 'youtube-music':'YouTube · музыка', 'telegram-main':'Telegram',
+  'youtube-archive':'YouTube · архив', 'youtube-music':'YouTube · музыка', 'telegram-main':'Telegram', 'twitch-main':'Twitch',
 });
 const destinationNames = new Map(catalog.map(({id, name}) => [id, name]));
 
+destinationNames.set('stream-twitch','Стрим · Twitch');
 destinationNames.set('stream-youtube','Стрим · YouTube');
 destinationNames.set('stream-tiktok','Стрим · TikTok');
 destinationNames.set('stream-open','Стрим · с главной');
