@@ -1,4 +1,5 @@
 export default {
+  webVersion: '0.9.128-beta.1',
   tag: 'continuum-v0.9.110-beta.1',
   android: [
     { name: 'Continuum-Beta-Android.apk', ru: 'Скачать APK', en: 'Download APK' },

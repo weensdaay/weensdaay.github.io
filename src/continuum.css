@@ -65,3 +65,12 @@
 @media(max-width:620px){.iphone-heading{display:grid;gap:8px}.iphone-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:13px 12px 18px;gap:13px;scroll-padding:12px;border-radius:17px}.iphone-track figure{flex:0 0 82%;scroll-snap-align:start}.iphone-track figcaption{text-align:left}}
 .context-export{margin-top:12px;border-top:1px solid var(--edge)}.context-export summary{cursor:pointer;font-size:.93rem;font-weight:680;padding-block:14px;min-height:44px}.context-export p{max-width:72ch;color:var(--muted);line-height:1.55;margin-bottom:15px}
 @media(max-width:380px){.mast nav a[href="#try"]{display:none}}
+
+.web-beta{display:flex;align-items:center;justify-content:space-between;gap:clamp(1rem,4vw,3rem);padding:clamp(1.15rem,3vw,2rem);margin:1.35rem 0 2.1rem;background:linear-gradient(105deg,#edf5fa,#f5f7fc);border:1px solid #d7e2ee;border-radius:20px}
+.web-beta h3,.beta-files{font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.3;letter-spacing:-.035em}
+.web-beta p,.beta-hint{max-width:71ch;color:#45596c;font-size:.95rem;line-height:1.6;margin-top:.55rem}
+.web-actions{display:grid;align-items:center;justify-items:center;gap:4px;flex-shrink:0}
+.web-actions .text-link{color:#315a7e}
+.web-actions a:focus-visible,.downloads a:focus-visible{outline:3px solid #245a98;outline-offset:4px}
+.downloads .release{flex-wrap:wrap;gap:.25rem 1.25rem;margin:1rem 0 2rem}
+@media(max-width:720px){.web-beta{align-items:stretch;flex-direction:column}.web-actions .primary{width:100%}.web-actions .text-link{min-height:44px}}
