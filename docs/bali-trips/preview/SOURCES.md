@@ -2,6 +2,70 @@
 
 All photographs are stored locally. Historic images do not guarantee current conditions. Local changes: resizing and cropping. The licences below apply to the individual photographs; no ownership of the depicted venue is implied.
 
+## Настил в тени мангров
+
+- File: /images/day-boardwalk.jpg
+- Author: WENSDAY
+- Date: 2026-09-12
+- Original: https://weensdaay.com/bali-trips/preview/images/day-boardwalk.jpg
+- Licence: © WENSDAY — https://weensdaay.com/
+
+## Вид с площадки над лесом
+
+- File: /images/day-canopy.jpg
+- Author: WENSDAY
+- Date: 2026-09-12
+- Original: https://weensdaay.com/bali-trips/preview/images/day-canopy.jpg
+- Licence: © WENSDAY — https://weensdaay.com/
+
+## Секумпул за деревьями
+
+- File: /images/day-terrace.jpg
+- Author: WENSDAY
+- Date: 2026-09-16
+- Original: https://weensdaay.com/bali-trips/preview/images/day-terrace.jpg
+- Licence: © WENSDAY — https://weensdaay.com/
+
+## Обед перед прогулкой
+
+- File: /images/day-lunch.jpg
+- Author: WENSDAY
+- Date: 2026-09-16
+- Original: https://weensdaay.com/bali-trips/preview/images/day-lunch.jpg
+- Licence: © WENSDAY — https://weensdaay.com/
+
+## Тропа на склоне в Самбангане
+
+- File: /images/day-trail.jpg
+- Author: WENSDAY
+- Date: 2026-09-16
+- Original: https://weensdaay.com/bali-trips/preview/images/day-trail.jpg
+- Licence: © WENSDAY — https://weensdaay.com/
+
+## Сухие ложбины в Тианьяре в октябре
+
+- File: /images/day-plain.jpg
+- Author: WENSDAY
+- Date: 2026-10-10
+- Original: https://weensdaay.com/bali-trips/preview/images/day-plain.jpg
+- Licence: © WENSDAY — https://weensdaay.com/
+
+## Тёмная полоса прибоя в Амеде
+
+- File: /images/day-pebbles.jpg
+- Author: WENSDAY
+- Date: 2026-10-10
+- Original: https://weensdaay.com/bali-trips/preview/images/day-pebbles.jpg
+- Licence: © WENSDAY — https://weensdaay.com/
+
+## Изгиб берега к востоку от Амеда
+
+- File: /images/day-cove.jpg
+- Author: WENSDAY
+- Date: 2026-10-10
+- Original: https://weensdaay.com/bali-trips/preview/images/day-cove.jpg
+- Licence: © WENSDAY — https://weensdaay.com/
+
 ## Bali Farm House, Бедугул
 
 - File: /images/source-farm-house.webp
