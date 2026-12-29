@@ -12,6 +12,7 @@ export function renderContinuum(language, site) {
   const home = en ? '/en/' : '/';
   const title = t('Continuum — календарь, цели и ритм дня','Continuum — calendar, goals and day rhythm');
   const description = t('Посмотрите, как в Continuum закрывают цели, листают календарь, исследуют расходы и учат английский. Откройте бесплатную веб-версию.', 'See goals, a radial calendar, finances, notes and English lessons in action. Open the free web beta.');
+  const share = `<strong class="share-action"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V1.5m-3.5 3.6L10 1.5l3.5 3.6M6 8H3v10h14V8h-3"/></svg> ${t('«Поделиться»','Share')}</strong>`;
   const browser = t('Открыть в браузере', 'Open in browser');
   const devices = [
     ['macOS', t('Для Mac с Apple Silicon и Intel. Локальная подпись. Нотарификации Apple нет.', 'For Macs with Apple Silicon or Intel. Locally signed without Apple notarization.'), release.mac],
@@ -38,16 +39,30 @@ export function renderContinuum(language, site) {
 <div class="wrap calendar-frame">${renderCalendar(en)}</div>
 ${renderDemo(en)}
 <section class="wrap downloads" id="install" aria-labelledby="release-title">
-<div class="section-title"><h2 id="release-title">${t('Как начать','Getting started')}</h2><p>${t('Бесплатная публичная бета','Free public beta')}</p></div>
-<ol class="start-steps">
-<li><h3>${t('Откройте веб-версию','Open the web app')}</h3><p>${t('На телефоне или компьютере войдите через свой аккаунт ChatGPT. Установщик для этого не нужен.','On your phone or computer, sign in with your own ChatGPT account. No installer is required.')}</p></li>
-<li><h3>${t('Добавьте первую цель','Add your first goal')}</h3><p>${t('Откройте план на день, нажмите «+» и напишите, что хотите сделать. Отметьте результат, когда закончите.','Open the day plan, press + and write down what you want to do. Mark your progress when you finish.')}</p></li>
-<li><h3>${t('Сохраните ярлык','Keep it handy')}</h3><p>${t('На iPhone в Safari выберите «Поделиться» → «На экран Домой». На Android откройте меню Chrome и выберите «Добавить на главный экран». На компьютере сохраните закладку.','In Safari on iPhone, choose Share → Add to Home Screen. In Chrome on Android, choose Add to Home screen. On desktop, bookmark the page.')}</p></li>
-</ol>
-<div class="web-beta"><div><h3>${t('Веб-версия','Web app')} · ${release.webVersion}</h3>
-<p>${t('Цветные теги целей, заметки и карта связей в браузере. Чтобы продолжить с прежними записями, войдите в тот же аккаунт ChatGPT.','Goal tags, notes and a map of connections in your browser. Sign in with the same ChatGPT account to keep working with your synced entries.')}</p>
-<p>${t('Записи синхронизируются между вашими устройствами. Функции ИИ в бете отключены.','Entries sync across your devices. AI connections are disabled in this beta.')}</p></div>
-<div class="web-actions"><a class="primary" href="${web}/">${browser} ↗</a><a class="text-link" href="${web}/release.html">${t('Данные и лицензии','Data and licenses')} ↗</a></div></div>
+<link rel="stylesheet" href="/assets/continuum-install.css">
+<div class="section-title"><h2 id="release-title">${t('Как установить Continuum','Install Continuum')}</h2><p>${t('Бесплатная веб-бета','Free web beta')} · ${release.webVersion}</p></div>
+<div class="web-beta"><div>
+<h3>${t('Откройте Continuum в Safari','Open Continuum in Safari')}</h3>
+<p>${t('Выполните шаги ниже в новой вкладке Continuum. App Store, аккаунт Apple Developer и установщик не нужны.','Follow the steps below in the new Continuum tab. You don’t need the App Store, an Apple Developer account or an installer.')}</p>
+</div><div class="web-actions"><a class="primary" href="${web}/" target="_blank" rel="noopener noreferrer">${t('Открыть Continuum','Open Continuum')} ↗</a><a class="text-link" href="${web}/release.html">${t('Данные и лицензии','Data and licenses')} ↗</a></div></div>
+<div class="install-guides">
+<article>
+<header><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="2" width="16" height="28" rx="4"/><path d="M14 5h4M14 27h4"/></svg><h3>iPhone</h3></header>
+<ol>
+<li><span>${t('В Safari нажмите','In Safari, tap')} ${share}. ${t('Если кнопки нет, откройте меню страницы.','If it’s hidden, open the page menu.')}</span></li>
+<li><span>${t('Выберите <strong>«На экран Домой»</strong>.','Choose <strong>Add to Home Screen</strong>.')}</span></li>
+<li><span>${t('Включите <strong>«Открыть как веб‑приложение»</strong> и нажмите <strong>«Добавить»</strong>.','Turn on <strong>Open as Web App</strong> and tap <strong>Add</strong>.')}</span></li>
+</ol></article>
+<article>
+<header><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="5" width="24" height="17" rx="2"/><path d="M4 22l-2.5 4h29L28 22M14 24h4"/></svg><h3>Mac</h3><small>${t('macOS Sonoma 14 и новее','macOS Sonoma 14 or later')}</small></header>
+<ol>
+<li><span>${t('В Safari на панели инструментов нажмите','In the Safari toolbar, click')} ${share}.</span></li>
+<li><span>${t('Выберите <strong>«Добавить в Dock»</strong>.','Choose <strong>Add to Dock</strong>.')}</span></li>
+<li><span>${t('Проверьте название и нажмите <strong>«Добавить»</strong>. Запускайте Continuum из Dock.','Check the name and click <strong>Add</strong>. Open Continuum from the Dock.')}</span></li>
+</ol></article>
+</div>
+<p class="beta-hint">${t('<strong>Первый запуск.</strong> Откройте Continuum по значку. Для синхронизации войдите в тот же аккаунт ChatGPT на всех устройствах. Функции ИИ в бете отключены.','<strong>First launch.</strong> Open Continuum from its icon. Sign in with the same ChatGPT account on each device to sync your entries. AI connections are disabled in this beta.')}</p>
+<p class="beta-hint">${t('На Android откройте Continuum в Chrome и выберите в меню «Добавить на главный экран».','On Android, open Continuum in Chrome and choose Add to Home screen from the menu.')}</p>
 <details class="older"><summary class="beta-files">${t('Архив установщиков','Archived installers')} · ${release.tag.replace('continuum-v','')}</summary>
 <p class="beta-hint">${t('Это предыдущая бета. Она отличается от веб-версии. Перед установкой проверьте платформу и контрольную сумму. Если система не доверяет подписи, используйте веб-версию.','These older beta packages differ from the web version. Check your platform and the checksum before installing. If your device does not trust the signature, use the web app.')}</p>
 <p class="beta-hint">${t('Если записи хранятся только на компьютере, сначала завершите синхронизацию в установленном приложении. Для обновления веб-версии ничего скачивать не нужно.','If your entries are stored only on your computer, finish syncing them in your installed app first. The web update requires no download.')}</p>
