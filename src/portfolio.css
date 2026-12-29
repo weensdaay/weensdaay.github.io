@@ -1,15 +1,9 @@
-/* Rounded surfaces in the original paper layout. */
-:root{--panel-radius:clamp(22px,2vw,30px);--media-radius:clamp(15px,1.4vw,20px);--button-radius:16px}
-.hero-pair .hero-instagram,.hero-pair .stream-link,.hero-pair .next-ride,.quick-chip,.footer-telegram,.music-link,.world-jumps a{border-radius:var(--button-radius)}
+/* Keep the primary destinations and paper photos square. */
+.hero-pair .hero-instagram,.hero-pair .stream-link,.hero-pair .next-ride,
+.mobile-dock .stream-link,.mobile-dock .mobile-telegram,.footer-telegram,.quick-chip{border-radius:4px}
+.quick-chip:is([data-track^="youtube-"],[data-track^="tiktok-"]){border-radius:12px}
 .hero-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:360px){.hero-pair .hero-instagram,.hero-pair .stream-link{padding-inline:6px;gap:4px}}
-.snapshot{border-radius:var(--media-radius)}
-.polaroid-gallery .media-stage{border-radius:calc(var(--media-radius) - 6px)}
-.world-card,.product-showcase .product-card,.exhibit-hundred,.glow-card,.stats-overview{border-radius:var(--panel-radius)}
-.clip,.travel-films .vlog-latest-item img,.album-gallery,.exhibit .exhibit-stage,.stats-channel,.reel-feature{border-radius:var(--media-radius)}
-.album-gallery,.reel-feature{overflow:hidden}
-.popular-vlogs .vlog-latest-item img,.mobile-dock a.stream-link,.mobile-dock a.mobile-telegram{border-radius:12px}
-.mobile-dock{border-radius:20px}
 .product-continuum .intro-line{line-height:1.5}
 .product-continuum .preview-switch{align-self:center}
 .product-continuum .tour-chapters button,.continuum-name a{min-height:44px}
@@ -28,8 +22,8 @@
 .film-rail{--space:clamp(12px,1.5vw,22px);display:flex;gap:var(--space);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x mandatory}
 .film-rail::-webkit-scrollbar{display:none}
 .film-rail.expanded{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:32px;overflow:visible}
-.episode{display:flex;flex-direction:column;flex:0 0 calc((100% - 2 * var(--space))/3);min-width:0;scroll-snap-align:start;padding-bottom:5px;outline-offset:-3px;border-radius:17px}
-.poster{position:relative;overflow:hidden;border-radius:20px;aspect-ratio:16/9;background:var(--line)}
+.episode{display:flex;flex-direction:column;flex:0 0 calc((100% - 2 * var(--space))/3);min-width:0;scroll-snap-align:start;padding-bottom:5px;outline-offset:-3px;border-radius:8px}
+.poster{position:relative;overflow:hidden;border-radius:8px;aspect-ratio:16/9;background:var(--line)}
 .poster img{width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
 .poster small{position:absolute;bottom:10px;right:10px;background:#192621d9;color:#fff;font-weight:650;border-radius:6px;font-size:.78rem;padding:3px 7px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .episode strong{font-size:clamp(1.06rem,1.43vw,1.36rem);line-height:1.28;letter-spacing:-.025em;margin:14px 4px 5px;text-wrap:balance}
@@ -42,7 +36,6 @@
 @media(max-width:600px){
  .film-rail .episode{flex-basis:90%}
  .film-rail.expanded{grid-template-columns:minmax(0,1fr);row-gap:20px}
- .poster{border-radius:15px}
  .episode strong{font-size:1rem}
  .rail-tools button[data-expand]{font-size:.8rem;padding-inline:3px}
  .rail-tools{gap:3px}

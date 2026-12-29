@@ -15,7 +15,7 @@ export function renderStream(language, config) {
 <title>${t('Стрим с байка','Live ride')} · WENSDAY</title>
 <meta name="description" content="${t('Еду по Бали, а вы выбираете дорогу. Смотрите стрим и собирайте километры вместе.','Ride with me in Bali. Watch the stream, pick a destination and fund the next ride together.')}">
 <link rel="canonical" href="${config.origin}${home}stream/"><meta property="og:image" content="${config.origin}/assets/hero-beach-ride.webp">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css?v=8">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/assets/leaflet/leaflet.css"><link rel="stylesheet" href="/stream.css?v=9">
 <script defer src="/countdown.js?v=1"></script><script defer src="/locale.js?v=3"></script><script defer src="/assets/leaflet/leaflet.js"></script><script type="module" src="/stream.js?v=7"></script><script type="module" src="/analytics.js?v=ride2"></script>
 </head><body data-api="${api}">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

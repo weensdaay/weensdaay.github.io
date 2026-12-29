@@ -225,9 +225,9 @@ footer button{padding:0;font-size:.8rem;font-weight:500}
 .payment:has(#invoiceQR[hidden]) #timer{color:#963719;font-weight:740;margin-top:7px}
 @media(max-width:370px){.payment{font-size:.98rem}#paymentHint{font-size:.84rem}#wallet{font-size:.85rem}}
 
-/* Match the paper photographs and controls on the main page. */
-.photos figure{border-radius:clamp(15px,1.4vw,20px)}
-.photos img{border-radius:clamp(9px,1vw,13px)}
-.platforms :is(a,button),.next-ride,.map-modes,.mode,#stopList button{border-radius:16px}
+/* The full-width stream link follows the home page. Keep smaller actions softer. */
+.platforms .twitch,.next-ride{border-radius:4px}
+.platforms a:not(.twitch),.map-modes,.mode,#stopList button{border-radius:16px}
 .map-modes button,.mode button,.map-modes:before,.mode:before,#center,#location{border-radius:12px}
-.planner,#bike,#actionList .effect{border-radius:clamp(23px,2vw,30px)}
+.planner,#bike{border-radius:10px}
+#actionList .effect{border-radius:clamp(23px,2vw,30px)}
