@@ -14,6 +14,7 @@ import {renderContinuum} from './render-continuum.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'docs');
+const latestVlogs = JSON.parse(await fs.readFile(path.join(root,'stats/vlogs.json'),'utf8'));
 const stats = JSON.parse(await fs.readFile(path.join(root,'stats/snapshot.json'),'utf8'));
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -113,9 +114,15 @@ const tokens = {
   'science-gallery': clipStrip(media.science,'Видео о науке'),
   'life-gallery': gallery(media.photos,{label:'Путешествия и жизнь',classes:'travel-gallery',offset:1,interval:7200,controls:false,captions:false}),
   'reel-gallery': clipStrip(media.reels,'Instagram — путешествия и Reels'),
+  'latest-vlogs': `<div class="latest-vlogs"><strong class="vlog-archive-label">Свежие выпуски</strong><div class="vlog-latest-list">${latestVlogs.videos.map(({id,title}) => `<a class="vlog-latest-item" data-video="${esc(id)}" ${external('https://www.youtube.com/watch?v=' + id)}><img loading="lazy" decoding="async" src="./assets/vlog-${esc(id)}.webp" width="320" height="180" alt=""><span>${esc(title)}</span></a>`).join('')}</div></div>`,
+  'popular-vlogs': `<div class="vlog-latest-list">${['vlog-grodno','vlog-braslav'].map(name => {
+    const item = media.vlogs.find(item => item.src === 'assets/'+name+'.webp');
+    return `<a class="vlog-latest-item" ${external(item.url)}><img src="./${esc(item.src)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" alt=""><span>${esc(item.title)}</span></a>`;
+  }).join('')}</div>`,
   'album-gallery': gallery(media.albums,{label:'Релизы Andry Wednesday',classes:'album-gallery',interval:6700}),
   'science-links': social(config.science), 'life-links': social(config.life),
-  'telegram-hero': telegram('Мой Telegram', 'hero-telegram'),
+  'instagram-hero': `<a class="social-cta hero-instagram" ${external(config.life.find(link=>link.icon==='instagram').url)}>${icon('instagram')}<span>Мой Instagram</span></a>`,
+  'telegram-hero': `<a class="text-link" ${external(config.telegram)}>${icon('telegram')}Мой Telegram</a>`,
   'telegram-footer': telegram('Быть на связи', 'footer-telegram'),
   'telegram-mobile': telegram('Telegram', 'mobile-telegram'),
   'music-links': config.music.map(item => {

@@ -35,3 +35,6 @@
  .tour-tools button{min-width:44px;min-height:44px}
  .tour-group{min-width:0}.tour-group h3,.tour-group button{max-width:100%;overflow-wrap:anywhere}
 }
+
+.tour-media:not(.expanded):not(:fullscreen){border-radius:clamp(16px,1.6vw,24px)}
+.tour-tools select,.tour-chapters button{border-radius:14px}

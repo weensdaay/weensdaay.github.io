@@ -33,32 +33,45 @@ new ResizeObserver(limits).observe(rail);
 tools.hidden=false;
 limits();
 
-// A new upload can precede the hand-picked collection without replacing its archive.
+// Refresh just the two newest releases. The complete, dated archive stays intact.
+const list = document.querySelector('.latest-vlogs .vlog-latest-list');
 async function refreshVlogs() {
-  const response=await fetch('https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/vlogs.json',{
-    credentials:'omit',redirect:'error',signal:AbortSignal.timeout(6000)
+  const response = await fetch('https://raw.githubusercontent.com/weensdaay/weensdaay.github.io/public-metrics/vlogs.json', {
+    credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(6000)
   });
-  if(!response.ok)return;
-  const {videos}=validateVlogs(await response.json());
-  for(const {id,title} of videos.reverse()){
-    if(rail.querySelector('[data-id="'+id+'"]'))continue;
-    const link=document.createElement('a');
-    link.className='episode';
-    link.href='https://www.youtube.com/watch?v='+id;
-    link.target='_blank';link.rel='noopener noreferrer';link.dataset.id=id;link.dataset.track='youtube-life';
-    const poster=document.createElement('span'),image=new Image();
-    poster.className='poster';
-    image.alt='';image.loading='lazy';
-    image.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
-    image.addEventListener('error',()=>{image.hidden=true},{once:true});
-    const caption=document.createElement('strong');
-    caption.lang='ru';caption.textContent=title;
-    poster.append(image);link.append(poster,caption);rail.prepend(link);
-  }
-  limits();
+  if (!response.ok) return;
+  const {videos} = validateVlogs(await response.json());
+  const existing = new Map([...list.children].map(link => [link.dataset.video, link]));
+  if (videos.every(({id}, index) => list.children[index]?.dataset.video === id) && videos.length === existing.size) return;
+  const links = videos.map(({id, title}) => {
+    if (existing.has(id)) return existing.get(id);
+    const link = document.createElement('a');
+    link.className = 'vlog-latest-item';
+    link.href = 'https://www.youtube.com/watch?v=' + id;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.dataset.video = id;
+    link.dataset.track = 'youtube-life';
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.width = 320;
+    img.height = 180;
+    img.alt = '';
+    img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+    img.addEventListener('error', () => { img.src = '/assets/hero-lake-road.webp'; }, {once:true});
+    const caption = document.createElement('span');
+    caption.lang = 'ru';
+    caption.textContent = title;
+    link.append(img, caption);
+    return link;
+  });
+  list.replaceChildren(...links);
 }
-const observer=new IntersectionObserver(([entry])=>{
-  if(!entry.isIntersecting)return;
-  observer.disconnect();refreshVlogs().catch(()=>{});
-},{rootMargin:'600px'});
-observer.observe(rail);
+if (list && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    refreshVlogs().catch(() => {});
+  }, {rootMargin: '600px'});
+  observer.observe(list);
+} else if (list) refreshVlogs().catch(() => {});

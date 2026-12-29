@@ -3,19 +3,15 @@ import {collection} from '../src/films.mjs';
 export function renderFilms(en) {
   const t=(ru,english)=>en?english:ru;
   const films=collection(en);
-  return `<section class="wrap cinema" id="travel-films" aria-labelledby="films-title">
-    <header class="shelf-head"><div><a class="credit" href="https://www.youtube.com/@wensdayblog/videos" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-youtube"/></svg>@wensdayblog</a>
-    <h2 id="films-title">${t('Влоги','Vlogs')}</h2></div>
-    <div class="rail-tools" hidden><button type="button" aria-expanded="false" aria-controls="films" data-expand>${t('Все выпуски','All episodes')}</button>
+  return `<div class="rail-tools" hidden><button type="button" aria-expanded="false" aria-controls="films" data-expand>${t('Все выпуски','All episodes')}</button>
     <button type="button" aria-label="${t('Назад','Previous')}" data-scroll="-1" disabled>‹</button>
-    <button type="button" aria-label="${t('Вперёд','Next')}" data-scroll="1">›</button></div></header>
+    <button type="button" aria-label="${t('Вперёд','Next')}" data-scroll="1">›</button></div>
     <div class="film-rail" id="films" tabindex="0" role="region" aria-labelledby="films-title">${films.map(f=>`
       <a href="${f.url}" target="_blank" rel="noopener noreferrer" data-id="${f.id}" class="episode">
         <span class="poster"><img src="${f.src}" alt="" width="640" height="360" loading="lazy" decoding="async"><small>${f.time}</small></span>
         <strong>${f.title}</strong><time datetime="${f.date}">${new Date(f.date).toLocaleDateString(en?'en-GB':'ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}</time>
       </a>`).join('')}
-    </div>
-  </section>`;
+    </div>`;
 }
 
 export function renderCalendar(en) {

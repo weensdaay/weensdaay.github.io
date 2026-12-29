@@ -1,6 +1,6 @@
 import {continuumScenes,groupLabels} from './continuum-scenes.mjs';
 const esc = value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function renderPlayer(en,compact=false){
+export function renderPlayer(en,compact=false,web=''){
  const t=(ru,english)=>en?english:ru;
  const all=continuumScenes(en);
  const selectedIds=['calendar','customize','rhythm','diary','finance','phone','trailer'];
@@ -11,7 +11,7 @@ export function renderPlayer(en,compact=false){
   ? `<div class="tour-chapters tour-chapters-inline" role="group" aria-label="${t('Главы Continuum','Continuum chapters')}">${scenes.map(button).join('')}</div>`
   : `<details class="tour-index"><summary>${t('Все возможности','Explore every feature')} <span data-counter></span></summary><div class="tour-chapters">${Object.entries(groupLabels).map(([key,names])=>`<div class="tour-group"><h3>${names[en?1:0]}</h3><div>${scenes.filter(s=>s.group===key).map(button).join('')}</div></div>`).join('')}</div></details>`;
  return `<section class="tour ${compact?'tour-compact':'tour-full wrap'}" data-tour="${compact?'home':'product'}" ${compact?'':'id="film"'} aria-label="${t('Презентация Continuum','Continuum presentation')}">
-   ${compact?'':`<div class="tour-intro"><p class="tour-kicker">${t('Обзор на демоданных · 21 глава','Tour with sample data · 21 chapters')}</p><h2 data-heading>${first.title}</h2><p data-copy>${first.copy}</p><div class="tour-entry"><a href="#try" class="primary">${t('Создать цель','Create a goal')}</a><button data-trailer type="button">${t('Смотреть фильм','Watch the film')}</button></div></div>`}
+   ${compact?'':`<div class="tour-intro"><p class="tour-kicker">${t('Знакомство с Continuum','Meet Continuum')}</p><h1 data-heading>${first.title}</h1><p data-copy>${first.copy}</p><div class="tour-entry"><a class="primary web-entry" href="${web}/">${t('Открыть бесплатно','Open for free')}</a><button data-trailer type="button">${t('Смотреть фильм','Watch the film')}</button></div></div>`}
    <div class="tour-media" data-screen tabindex="-1">
     <img data-still src="${first.small||first.poster}" alt="${esc(first.title)}" width="3840" height="2160" ${compact?'loading="lazy"':'fetchpriority="high"'} decoding="async">
     <video data-movie playsinline muted preload="none" aria-label="${t('Демонстрация приложения','App demonstration')}"></video>

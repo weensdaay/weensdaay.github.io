@@ -65,7 +65,7 @@
       dock.inert = !show;
     }, {threshold:0});
     dock.inert = true;
-    dockObserver.observe(document.querySelector('.hero-telegram'));
+    dockObserver.observe(document.querySelector('.hero-pair'));
     dockObserver.observe(document.getElementById('projects'));
   }
 

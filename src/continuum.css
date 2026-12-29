@@ -75,40 +75,20 @@
 .downloads .release{flex-wrap:wrap;gap:.25rem 1.25rem;margin:1rem 0 2rem}
 @media(max-width:720px){.web-beta{align-items:stretch;flex-direction:column}.web-actions .primary{width:100%}.web-actions .text-link{min-height:44px}}
 
-/* Public web entry, separate from the interactive sample and legacy installers. */
-html{scroll-padding-top:18px}
-:root{background:#f5f5f7;color:#191b20;--muted:#505969;--action:#0665d5}
-.mast{border-bottom:none}
-.mast a{min-width:44px;justify-content:center}
-.mast .lang{color:var(--action)}
-.mast nav{gap:clamp(6px,1.8vw,28px)}
-.primary,.feedback a,.tour-entry .primary{background:var(--action)}
-.primary:hover,.feedback a:hover,.tour-entry .primary:hover{background:#005abb}
-.product-intro{text-align:center;padding-block:clamp(22px,3vw,44px) 28px}
-.product-intro h1{font-size:clamp(2.8rem,7vw,6.6rem);font-weight:790;letter-spacing:-.075em;margin:0 0 14px}
-.product-intro p{color:var(--muted);max-width:54ch;margin:auto;font-size:clamp(1.02rem,1.45vw,1.34rem);line-height:1.5;text-wrap:balance;letter-spacing:-.022em;font-weight:530}
-.product-intro>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 26px;margin-block:21px 12px}
-.product-intro a{min-height:48px;display:inline-flex;align-items:center;font-size:1rem}
-.product-intro .text-link{color:var(--action)}
-.product-intro small{display:block;color:var(--muted);font-size:.85rem;line-height:1.45;text-wrap:balance}
-.feature-links{display:flex;align-items:center;flex-wrap:wrap;gap:3px 22px;justify-content:center;margin:18px auto 32px}
-.feature-links a{font-size:.95rem;font-weight:680;min-height:44px;display:flex;align-items:center;color:var(--action)}
-.feature-links a:hover{text-decoration:underline}
-body .tour-full{max-width:1140px}
-.tour-full .tour-intro{padding:24px 6px}
-.tour-full .tour-intro h2{margin-block:10px 14px;text-wrap:balance;min-height:1.14em}
 .tour-media{touch-action:pan-y pinch-zoom}
 .tour-full .tour-tools button,.tour-full .tour-expand,.tour-chapters button{min-height:44px;min-width:44px}
+.feature-links{display:flex;align-items:center;flex-wrap:wrap;gap:3px 22px;justify-content:center;margin:18px auto 32px}
+.feature-links a{font-size:.95rem;font-weight:680;min-height:44px;display:flex;align-items:center;color:var(--blue)}
+.feature-links a:hover{text-decoration:underline}
 .start-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:26px 0 0;gap:16px;list-style:none;counter-reset:item}
 .start-steps li{padding:clamp(22px,2vw,30px);background:#fff;border-radius:22px;counter-increment:item}
-.start-steps li:before{content:counter(item);display:grid;place-items:center;background:#e9f2ff;color:var(--action);border-radius:50%;width:36px;height:36px;font-weight:740;margin-bottom:14px}
+.start-steps li:before{content:counter(item);display:grid;place-items:center;background:var(--tint);color:var(--blue);border-radius:50%;width:36px;height:36px;font-weight:740;margin-bottom:14px}
 .start-steps h3{font-size:1.23rem;letter-spacing:-.04em;margin-bottom:9px}
 .start-steps p{font-size:.97rem;line-height:1.57;color:var(--muted)}
 .older{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding-block:15px}
 .older .beta-files{display:list-item;min-height:44px;font-size:1.08rem;line-height:1.55;cursor:pointer;padding-block:9px;text-wrap:balance}
 .older .platforms{margin-top:18px}
-.older summary:focus-visible{outline:3px solid var(--action)}
-footer{padding-bottom:max(30px,env(safe-area-inset-bottom))}
+.older summary:focus-visible{outline:3px solid var(--blue)}
 @media(max-width:850px){
  .start-steps{grid-template-columns:1fr;gap:12px}
  .start-steps li{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:10px}
@@ -119,25 +99,10 @@ footer{padding-bottom:max(30px,env(safe-area-inset-bottom))}
  .mast nav a[href="#install"]{display:inline-flex}
  .mast nav a[href="#feedback"]{display:none}
  .mast{gap:6px}
- .product-intro{padding:18px 0 20px}
- .product-intro>div{gap:0 14px;margin-block:15px 8px}
- .product-intro a{font-size:.88rem;min-height:44px}
- .product-intro .primary{padding-inline:14px}
- .product-intro small{font-size:.8rem}
  .feature-links{gap:0 17px;margin-bottom:10px}
  .feature-links a{font-size:.86rem}
- .tour-full .tour-intro{padding:24px 5px 16px}
- .tour-full .tour-intro h2{font-size:1.88rem}
  .iphone-track figure{flex-basis:min(82%,280px)}
  .downloads .platforms{grid-template-columns:minmax(0,1fr)}
  .start-steps li{padding:19px}
 }
-@media(max-width:380px){
- .mast nav a[href="#try"]{display:none}
- .product-intro>div{gap:0 10px}
- .product-intro a{font-size:.81rem}
- .product-intro .primary{padding-inline:12px}
-}
-.product-intro h1{letter-spacing:-.065em}
-.tour-full h2,.lab h2,.iphone-sequence h2,.studio h2{letter-spacing:-.05em}
 .entry-info a{display:inline-flex;align-items:center;min-height:44px}

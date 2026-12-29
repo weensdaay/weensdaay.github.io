@@ -27,23 +27,15 @@ export function renderContinuum(language, site) {
 <meta property="og:url" content="${site.origin}${home}continuum/"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="${site.origin}/assets/continuum-uhd/calendar.webp">
 <title>${title}</title><link rel="canonical" href="${site.origin}${home}continuum/">
 <link rel="alternate" hreflang="x-default" href="${site.origin}/continuum/"><link rel="alternate" hreflang="ru" href="${site.origin}/continuum/"><link rel="alternate" hreflang="en" href="${site.origin}/en/continuum/">
-<link rel="icon" href="${assets}icon.png"><link rel="stylesheet" href="/continuum.css?v=folio29"><link rel="stylesheet" href="/orbit.css?v=folio29"><link rel="stylesheet" href="/continuum-tour.css?v=folio29"><script type="module" src="/continuum-film.js?v=folio29"></script><script type="module" src="/continuum-demo.js?v=uhd1"></script></head>
+<link rel="icon" href="${assets}icon.png"><link rel="stylesheet" href="/continuum.css?v=paper30"><link rel="stylesheet" href="/orbit.css?v=folio29"><link rel="stylesheet" href="/continuum-tour.css?v=paper30"><script type="module" src="/continuum-film.js?v=folio29"></script><script type="module" src="/continuum-demo.js?v=uhd1"></script></head>
 <body><header class="wrap mast"><a class="wordmark" href="${home}#projects"><img src="${assets}icon.png" width="43" height="43" alt="">Continuum</a><nav>
 <a href="#try">${t('Редактор','Editor')}</a><a href="#install">${t('Установка','Install')}</a><a href="#feedback">${t('Отзыв','Feedback')}</a>
 <a class="lang" href="${en?'/continuum/':'/en/continuum/'}" lang="${en?'ru':'en'}">${en?'RU':'EN'}</a></nav></header>
-<main>
-<section class="wrap product-intro">
- <h1>Continuum</h1>
- <p>${t('Поставьте цель на год, разбейте её на шаги и отмечайте, что удалось сделать сегодня.','Set a goal for the year, break it into steps and track what you get done today.')}</p>
- <div><a class="primary web-entry" href="${web}/">${t('Открыть бесплатно','Open for free')} ↗</a>
- <a class="text-link" href="#install">${t('Как установить','How to install')} ↓</a></div>
- <small>${t('Для входа нужен аккаунт ChatGPT. Демо ниже работает без входа.','Sign in with ChatGPT to use the web app. Try the demo below without an account.')}</small>
-</section>
-<div class="wrap calendar-frame">${renderCalendar(en)}</div>
+<main>${renderPlayer(en,false,web)}
 <nav class="feature-links wrap" aria-label="${t('Возможности','Features')}">
- <a href="#film">${t('На компьютере','Desktop')}</a><a href="#iphone">${t('На телефоне','Mobile')}</a><a href="#try">${t('Редактор целей','Goal editor')}</a><a href="#rhythm">${t('Ритм дня','Day rhythm')}</a>
+ <a href="#film">${t('На компьютере','Desktop')}</a><a href="#calendar">${t('Календарь','Calendar')}</a><a href="#iphone">${t('На телефоне','Mobile')}</a><a href="#try">${t('Редактор целей','Goal editor')}</a><a href="#rhythm">${t('Ритм дня','Day rhythm')}</a>
 </nav>
-${renderPlayer(en)}
+<div class="wrap calendar-frame">${renderCalendar(en)}</div>
 ${renderDemo(en)}
 <section class="wrap downloads" id="install" aria-labelledby="release-title">
 <div class="section-title"><h2 id="release-title">${t('Как начать','Getting started')}</h2><p>${t('Бесплатная публичная бета','Free public beta')}</p></div>
