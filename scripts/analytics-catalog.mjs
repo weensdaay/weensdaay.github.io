@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import config from '../site.config.mjs';
 import media from '../media.config.mjs';
+import {collection} from '../src/films.mjs';
 import {accounts} from '../stats/accounts.mjs';
 const entries = [];
 const add = (id,name,url) => { if (url && !entries.some(item => item.url === url)) entries.push({id,name,url}); };
@@ -15,7 +16,12 @@ for (const [group,items] of Object.entries(media)) {
   for (const item of items) if (item.url) add(`${group}-${createHash('sha256').update(item.url).digest('hex').slice(0,12)}`,item.title,item.url);
 }
 export const analyticsCatalog = entries;
+const videoURLs=new Set(collection(false).map(f=>f.url));
 export function destinationID(href) {
+  // Retain individual IDs for existing links. Count additional videos under the channel.
+  if (href==='https://www.youtube.com/@wensdayblog/videos') return 'youtube-life';
   if (href.startsWith('mailto:')) return entries.find(item => item.id === 'contact-email')?.id;
-  return entries.find(item => item.url === href)?.id;
+  const id=entries.find(item => item.url === href)?.id;
+  if(!id && videoURLs.has(href))return 'youtube-life';
+  return id;
 }

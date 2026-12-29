@@ -1,5 +1,9 @@
 // English copy for the static /en/ page. Keep release and channel identities intact.
 export default {
+  'Влоги':'Vlogs','Соцсети':'Socials','Все ссылки':'All links',
+  'Андрей <br>Середа':'Andrey <br>Sereda',
+  'Снимаю влоги о путешествиях, рассказываю о науке и делаю приложения.':'I film travel vlogs, tell stories about science and build apps.',
+  'Фотографии Андрея':'Photos of Andrey', 'Выбери площадку для прослушивания.':'Listen on your favourite platform.',
   'Стрим':'Stream', 'Выбрать маршрут эфира':'Pick the next ride',
   'От планов на год до записи в дневнике. Всё, к чему хочется вернуться, в одном месте.':'From a plan for the year to a few lines in your journal. A place for everything you want to come back to.',
   'Круговой календарь в Continuum':'The year wheel in Continuum',

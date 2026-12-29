@@ -1,3 +1,4 @@
+import {swipe} from './orbit.js?v=folio29';
 const en = document.documentElement.lang === 'en';
 const t = (ru,english) => en?english:ru;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -58,7 +59,7 @@ function mountTour(root) {
     if(video.hasAttribute('src')){video.removeAttribute('src');video.load();}
     still.dataset.stage='initial';still.alt=d.heading;
     still.src=useUhd()||!d.small?d.poster:d.small;
-    if(!reduce.matches)still.animate([{opacity:.45},{opacity:1}],{duration:190,easing:'ease-out'});
+    if(!reduce.matches&&!document.documentElement.classList.contains('motion-paused'))still.animate([{opacity:.45},{opacity:1}],{duration:190,easing:'ease-out'});
     root.querySelector('[data-heading]').textContent=d.heading;
     root.querySelector('[data-copy]').textContent=d.copy;
     el('active-name').textContent=b.textContent;
@@ -67,11 +68,15 @@ function mountTour(root) {
     if(el('counter'))el('counter').textContent=String(index+1).padStart(2,'0')+' / '+scenes.length;
     if(el('day-link'))el('day-link').hidden=d.scene!=='rhythm';
     if(el('phone-link'))el('phone-link').hidden=d.scene!=='phone';
-    if(product){
+    if(product&&(explicit||location.hash==='#film'||new URLSearchParams(location.search).has('scene'))){
       const languageLink=document.querySelector('.mast .lang');
       const translated=new URL(languageLink.href);
       translated.searchParams.set('scene',d.scene);translated.hash='film';
       languageLink.href=translated.href;
+    }
+    if(!product && explicit) {
+      const track=b.parentElement;
+      track.scrollTo({left:b.offsetLeft-track.offsetLeft-(track.clientWidth-b.offsetWidth)/2,behavior:autoAllowed()?'smooth':'instant'});
     }
     if(product&&explicit){
       const url=new URL(location.href);url.searchParams.set('scene',d.scene);
@@ -91,6 +96,12 @@ function mountTour(root) {
       root.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
     }
   }));
+  swipe(screen,step=>select(index+step,true));
+  screen.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();select(index+(e.key==='ArrowRight'?1:-1),true);
+    }
+  });
   el('full-back').addEventListener('click',()=>select(index-1,true));
   el('full-next').addEventListener('click',()=>select(index+1,true));
   el('prev').addEventListener('click',()=>select(index-1,true));

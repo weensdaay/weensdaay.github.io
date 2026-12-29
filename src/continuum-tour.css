@@ -22,3 +22,16 @@
 .tour-full-caption strong{font-size:clamp(1.2rem,2.5vw,2.6rem);letter-spacing:-.04em}.tour-full-caption p{color:white;max-width:65ch;line-height:1.45;margin:5px 0 0;font-size:clamp(.85rem,1.25vw,1.15rem)}.tour-full-caption>div:last-child{display:flex;gap:7px}
 .tour-full-caption button{border:1px solid #fff6;border-radius:100%;background:#131b2eaa;color:white;width:44px;height:44px;font-size:1.3rem}
 .tour-media:is(:fullscreen,.expanded)>.tour-expand{bottom:auto;top:12px;right:12px}
+/* Keep long chapter titles and the quality picker on separate lines on narrow phones. */
+.tour-controls-title b,.tour-controls-title small{overflow-wrap:anywhere}
+.tour-tools{flex:none}
+@media(max-width:460px){
+ .tour .tour-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+ .tour .tour-controls-title{display:flex;justify-content:space-between;gap:7px;align-items:center}
+ .tour .tour-controls-title b{font-size:.94rem}
+ .tour .tour-controls-title small{flex-shrink:0}
+ .tour .tour-tools{gap:7px}
+ .tour-quality{margin-right:auto}
+ .tour-tools button{min-width:44px;min-height:44px}
+ .tour-group{min-width:0}.tour-group h3,.tour-group button{max-width:100%;overflow-wrap:anywhere}
+}

@@ -54,12 +54,19 @@
     document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
     root.classList.add('js-motion');
     const dock = document.querySelector('.mobile-dock');
-    const dockObserver = new IntersectionObserver(([entry]) => {
-      dock.classList.toggle('visible', !entry.isIntersecting && entry.boundingClientRect.top < 0);
-      dock.inert = !dock.classList.contains('visible');
+    let pastHero = false, inProjects = false;
+    const dockObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target.id === 'projects') inProjects = entry.isIntersecting;
+        else pastHero = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      }
+      const show = pastHero && !inProjects;
+      dock.classList.toggle('visible', show);
+      dock.inert = !show;
     }, {threshold:0});
     dock.inert = true;
     dockObserver.observe(document.querySelector('.hero-telegram'));
+    dockObserver.observe(document.getElementById('projects'));
   }
 
   const heroArt = document.querySelector('.hero-art');

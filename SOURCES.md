@@ -112,3 +112,9 @@ YouTube data is extracted as JSON from `ytInitialData`, not evaluated as JavaScr
 
 - The channel owner supplied [weensdaay1 on Twitch](https://www.twitch.tv/weensdaay1).
 - The horn and Akrapovič exhaust in `assets/ride-klaxon.webp` and `assets/ride-akra.webp` are original AI-generated illustrations of the two stream actions. The sounds use synthesized Web Audio tones.
+
+## Горизонтальные выпуски и календарь, 29 декабря 2026
+
+Все 15 выпусков из [вкладки «Видео» WENSDAY](https://www.youtube.com/@wensdayblog/videos) проверены по YouTube oEmbed и страницам роликов. В `src/films.mjs` указаны даты из поля datePublished по календарю YouTube, продолжительность с карточки канала и сокращённые подписи на двух языках. Новые ссылки ведут на [Куала-Лумпур](https://www.youtube.com/watch?v=sP9Ri2fdiXw), [Петербург](https://www.youtube.com/watch?v=bEoErsVW1eQ), [месяц пробежек](https://www.youtube.com/watch?v=_Ykq2bC3uJI), [пазл](https://www.youtube.com/watch?v=2cdMjJNoWh0), [обложки](https://www.youtube.com/watch?v=naEol1GWcdo) и [поездку с палаткой](https://www.youtube.com/watch?v=NermXXNP-W4). Для Куала-Лумпура использована имеющаяся обложка. Ещё пять обложек взяты с публичных карточек этих выпусков.
+
+Функции проектов сверены с [IconBeast](https://iconbeast.org/), [описанием GlowRoster](https://getglowroster.org/about), [каталогом Bali Trips](https://weensdaay.com/bali-trips/preview/) и [страницей публичной беты Continuum](https://continuum-beta.weensdaay.chatgpt.site/release.html).

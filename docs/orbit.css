@@ -1,0 +1,80 @@
+/* The public demo has no account or persistence. Use the same controls in both places. */
+.orbit-demo, .preview-switch{--accent:#0665d5;--tint:#edf1f7;--grey:#526073;--ink:#162239;color:var(--ink)}
+.orbit-demo[hidden],.preview-switch[hidden],.orbit-demo [hidden],.tour[hidden]{display:none!important}
+.orbit-demo{font:500 1rem/1.4 Manrope,system-ui,sans-serif;letter-spacing:normal;width:100%;margin:auto;max-width:1070px;min-width:0;padding:clamp(14px,2.5vw,32px);border-radius:32px;background:linear-gradient(119deg,#dce9fe,#f1f6ff 50%,#e7e3ff);isolation:isolate;scroll-margin-top:14px}
+.orbit-demo button,.preview-switch button{appearance:none;cursor:pointer;border:none;background:none;border-radius:100px;color:inherit;font:inherit;min-width:44px;min-height:44px;display:inline-grid;place-items:center;padding:0;transition:background .16s ease,transform .18s ease,color .16s ease}
+.orbit-demo button:hover{background:#1927390f}
+.orbit-demo button:active,.preview-switch button:active{transform:scale(.95)}
+.orbit-demo :focus-visible,.preview-switch :focus-visible{outline:3px solid #045abf;outline-offset:1px;z-index:3}
+.orbit-top,.date-step,.entry-strip,.entry-info,.entry-nav,.preview-switch,.orbit-views{display:flex;align-items:center}
+.orbit-top,.date-step,.entry-strip{justify-content:space-between;gap:12px}
+.orbit-top{padding:0 6px 20px}
+.orbit-top strong{font-size:clamp(1.15rem,2.5vw,1.65rem);letter-spacing:-.045em}
+.orbit-top>span,.orbit-hint{color:var(--grey);font-size:.86rem}
+.orbit-demo .orbit-hint{text-wrap:balance;text-align:center;margin:14px auto 0;line-height:1.5}
+.orbit-workspace{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,26px);align-items:stretch}
+.orbit-month,.orbit-year,.entry-strip{background:#ffffffed;box-shadow:0 4px 18px #3649840a,inset 0 0 0 1px #fff;border-radius:22px;min-width:0}
+.orbit-month,.orbit-year{touch-action:pan-y pinch-zoom;display:grid;align-content:center;padding:clamp(12px,2vw,23px);user-select:none}
+.orbit-wheel{width:min(100%,382px);position:relative;margin:auto;aspect-ratio:1;container-type:inline-size}
+.orbit-wheel svg{display:block;width:100%;height:100%;overflow:visible}
+.orbit-wheel path{cursor:pointer;stroke:white;stroke-width:3;stroke-linejoin:round;transition:transform .21s cubic-bezier(.2,.8,.26,1)}
+.orbit-wheel path:hover{transform:scale(1.018)}
+.orbit-wheel path.current{fill:#1164d9;transform:scale(1.035)}
+.orbit-wheel .sector{position:absolute;translate:-50% -50%;width:16%;height:16%;font-size:clamp(.75rem,4cqw,1rem);font-weight:720;min-width:36px;min-height:36px}
+.orbit-wheel .sector[aria-pressed=true]{color:white}
+.orbit-center{position:absolute;inset:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.orbit-center [data-year]{font-size:13cqw;font-weight:800;letter-spacing:-.07em}
+.orbit-center [data-selected]{font-size:4.1cqw;color:var(--grey);font-weight:620}
+.orbit-center>div{display:flex;margin-top:2cqw}
+.orbit-center button,.date-step button,.entry-nav button,.rail-tools button[data-scroll]{font:400 1.8rem/1 Arial,sans-serif;background:var(--tint);width:44px;height:44px;padding-bottom:3px}
+.orbit-center button{background:transparent}
+.date-step{margin-bottom:8px;text-align:center;font-size:clamp(1rem,1.7vw,1.3rem);letter-spacing:-.03em}
+.weekdays,.orbit-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.weekdays{color:var(--grey);font-size:.8rem;font-weight:680;margin-block:6px}
+.orbit-dates{grid-template-rows:repeat(6,1fr);gap:2px 0}
+.orbit-dates button{min-width:0;min-height:0;width:100%;height:clamp(40px,4vw,49px);font-size:.98rem;font-variant-numeric:tabular-nums;font-weight:600;position:relative;isolation:isolate}
+.orbit-dates button:before{content:"";position:absolute;height:100%;aspect-ratio:1;max-width:100%;z-index:-1;border-radius:100px}
+.orbit-dates button[aria-pressed=true]:before{background:var(--accent)}
+.orbit-dates button[aria-pressed=true]{color:#fff}
+.orbit-demo button.marked:after{content:"";position:absolute;bottom:8%;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.orbit-demo button.marked[aria-pressed=true]:after{background:white}
+.entry-strip{margin-top:clamp(14px,2vw,24px);padding:12px 18px;min-height:100px}
+.entry-info{gap:16px;min-width:0}
+.entry-info img{display:block;width:118px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.entry-info small{display:block;color:var(--grey);font-size:.85rem;margin-bottom:2px}
+.entry-info a{font-size:1.06rem;font-weight:720;letter-spacing:-.02em;color:#075cb9}
+.entry-info a:hover{text-decoration:underline}
+.entry-nav{gap:12px;font-size:.87rem;font-weight:690}
+.preview-switch,.orbit-views{background:var(--tint);width:fit-content;border-radius:30px;padding:4px;gap:3px;max-width:100%}
+.preview-switch button,.orbit-views button{font-weight:660;font-size:.88rem;padding:7px 17px}
+.preview-switch button[aria-pressed=true],.orbit-views button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #1927391c}
+.orbit-views{display:none}
+@media(max-width:740px){
+ .orbit-demo{padding:12px;border-radius:22px;max-width:540px}
+ .orbit-workspace{display:block}
+ .orbit-views{display:flex;background:#f8faff85}
+ .orbit-top{padding:2px 0 10px;gap:8px;flex-wrap:wrap}
+ .orbit-top>span,.orbit-demo[data-mode=year] .orbit-month,.orbit-demo[data-mode=month] .orbit-year{display:none}
+ .orbit-top strong{font-size:1.02rem;line-height:1.15}
+ .orbit-views button{padding:4px 10px;font-size:.81rem}
+ .orbit-month,.orbit-year,.entry-strip{border-radius:16px;padding:10px 8px}
+ .orbit-year{min-height:360px;grid-template-columns:minmax(0,1fr)}
+ .orbit-dates button{height:44px}
+ .entry-strip{margin-top:10px;flex-direction:column;align-items:stretch;gap:7px}
+ .entry-info{gap:10px;min-height:72px;padding-inline:4px}
+ .entry-info img{width:30%;border-radius:8px}
+ .entry-info a,.entry-info span{font-size:.9rem;display:inline-block;line-height:1.34}
+ .entry-nav{justify-content:space-between}
+ .orbit-demo .orbit-hint{font-size:.78rem;margin:12px auto 2px}
+ .preview-switch{align-self:center}
+}
+@media(max-width:370px){
+ .orbit-demo{padding:9px}
+ .orbit-dates button{height:39px;font-size:.88rem}
+ .orbit-views button{padding-inline:6px}
+ .orbit-center button{min-height:42px;height:42px}
+ .orbit-top strong{font-size:.95rem}
+ .orbit-wheel .sector{min-width:30px;min-height:30px}
+}
+@media(prefers-reduced-motion:reduce){.orbit-demo *,.preview-switch *{transition:none!important}}
+.motion-paused .orbit-demo *,.motion-paused .preview-switch *{transition:none}

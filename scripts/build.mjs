@@ -6,6 +6,7 @@ import media from '../media.config.mjs';
 import translations from '../translations.mjs';
 import analytics from '../analytics.config.mjs';
 import {analyticsCatalog,destinationID} from './analytics-catalog.mjs';
+import {renderFilms} from './render-portfolio.mjs';
 import {renderStats} from './render-stats.mjs';
 import {renderExhibits} from './render-exhibits.mjs';
 import {renderBaliPreview} from './render-projects.mjs';
@@ -13,7 +14,6 @@ import {renderContinuum} from './render-continuum.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'docs');
-const latestVlogs = JSON.parse(await fs.readFile(path.join(root,'stats/vlogs.json'),'utf8'));
 const stats = JSON.parse(await fs.readFile(path.join(root,'stats/snapshot.json'),'utf8'));
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -113,12 +113,6 @@ const tokens = {
   'science-gallery': clipStrip(media.science,'Видео о науке'),
   'life-gallery': gallery(media.photos,{label:'Путешествия и жизнь',classes:'travel-gallery',offset:1,interval:7200,controls:false,captions:false}),
   'reel-gallery': clipStrip(media.reels,'Instagram — путешествия и Reels'),
-  'latest-vlogs': `<div class="latest-vlogs"><strong class="vlog-archive-label">Свежие выпуски</strong><div class="vlog-latest-list">${latestVlogs.videos.map(({id,title}) => `<a class="vlog-latest-item" data-id="${esc(id)}" data-track="youtube-life" ${external('https://www.youtube.com/watch?v=' + id)}><img loading="lazy" decoding="async" src="./assets/vlog-${esc(id)}.webp" width="320" height="180" alt=""><span>${esc(title)}</span></a>`).join('')}</div></div>`,
-  'popular-vlogs': `<div class="vlog-latest-list">${['vlog-grodno','vlog-braslav'].map(name => {
-    const item = media.vlogs.find(item => item.src === 'assets/'+name+'.webp');
-    return `<a class="vlog-latest-item" ${external(item.url)}><img src="./${esc(item.src)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" alt=""><span>${esc(item.title)}</span></a>`;
-  }).join('')}</div>`,
-  'vlog-gallery': gallery(media.vlogs,{label:'YouTube — влоги',classes:'video-gallery vlog-gallery',interval:7000}),
   'album-gallery': gallery(media.albums,{label:'Релизы Andry Wednesday',classes:'album-gallery',interval:6700}),
   'science-links': social(config.science), 'life-links': social(config.life),
   'telegram-hero': telegram('Мой Telegram', 'hero-telegram'),
@@ -149,7 +143,7 @@ html=trackedLinks(html);
 await fs.mkdir(output, {recursive:true});
 await fs.writeFile(path.join(output,'analytics-settings.mjs'),`export default ${JSON.stringify(analytics)};\n`);
 await fs.writeFile(path.join(root,'analytics/catalog.json'),JSON.stringify(analyticsCatalog,null,2)+'\n');
-await fs.writeFile(path.join(output,'index.html'),html.replace('<!--PROJECT-EXHIBITS-->',trackedLinks(renderExhibits(false))).replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'ru'))));
+await fs.writeFile(path.join(output,'index.html'),html.replace('<!--FILMS-->',trackedLinks(renderFilms(false))).replace('<!--PROJECT-EXHIBITS-->',trackedLinks(renderExhibits(false))).replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'ru'))));
 let englishHtml = html;
 for (const [ru,en] of Object.entries(translations).sort((a,b)=>b[0].length-a[0].length)) {
   englishHtml = englishHtml.replaceAll(ru.includes('<br>') ? ru : esc(ru), en.includes('<br>') ? en : esc(en));
@@ -165,7 +159,7 @@ englishHtml = englishHtml.replace('<html lang="ru">','<html lang="en">')
   .replaceAll(encodeURIComponent(config.contact.subject),encodeURIComponent('WENSDAY — collaborations and advertising'))
   .replaceAll('"./','"../');
 await fs.mkdir(path.join(output,'en'),{recursive:true});
-await fs.writeFile(path.join(output,'en/index.html'),englishHtml.replace('<!--PROJECT-EXHIBITS-->',trackedLinks(renderExhibits(true))).replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'en'))));
+await fs.writeFile(path.join(output,'en/index.html'),englishHtml.replace('<!--FILMS-->',trackedLinks(renderFilms(true))).replace('<!--PROJECT-EXHIBITS-->',trackedLinks(renderExhibits(true))).replace('<!--PUBLIC-STATS-->',trackedLinks(renderStats(stats,'en'))));
 const independentBaliApp = await fs.access(path.join(output,'bali-trips/preview/index.html')).then(() => true, () => false);
 if (!independentBaliApp) for (const language of ['ru','en']) {
   const directory=path.join(output,language === 'en' ? 'en/bali-trips' : 'bali-trips');
@@ -183,7 +177,7 @@ for (const language of ['ru','en']) {
 }
 await fs.writeFile(path.join(output,'stats.json'),JSON.stringify(stats)+'\n');
 for(const name of ['stream.css','stream.js','ride-invoice.mjs','live.js','secure.js','countdown.js'])await fs.copyFile(path.join(root,'src',name),path.join(output,name));
-await Promise.all(['styles.css','continuum.css','continuum-film.js','continuum-showcase.js','continuum-tour.css','project-exhibits.js','continuum-demo.js','app.js','thanks.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
+await Promise.all(['portfolio.css','orbit.css','orbit.js','films.mjs','styles.css','continuum.css','continuum-film.js','continuum-showcase.js','continuum-tour.css','project-exhibits.js','continuum-demo.js','app.js','thanks.js','continuum-field.js','vlogs.js','vlogs-model.mjs','locale.js','analytics.js','analytics-model.mjs','stats.js','stats-model.mjs','favicon.svg','social-preview.svg'].map(name => fs.copyFile(path.join(root,'src',name),path.join(output,name))));
 await fs.cp(path.join(root,'assets'),path.join(output,'assets'),{recursive:true,filter:source=>!path.basename(source).startsWith('.')});
 await fs.writeFile(path.join(output,'.nojekyll'),'');
 await fs.writeFile(path.join(output,'CNAME'),new URL(config.origin).hostname+'\n');

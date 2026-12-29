@@ -51,6 +51,7 @@ test('page stays lean and self-contained',async()=>{
   assert.doesNotMatch(css,/@import|url\(['"]?https?:/);
   assert.match(css,/prefers-reduced-motion/);
   let weight=Buffer.byteLength(html)+Buffer.byteLength(css)+(await fs.stat(path.join(docs,'app.js'))).size;
+  for(const file of ['portfolio.css','orbit.css','continuum-tour.css'])weight+=(await fs.stat(path.join(docs,file))).size;
   for(const name of ['manrope.woff2','portrait.webp','desert.webp','night-ride.webp']) weight+=(await fs.stat(path.join(docs,'assets',name))).size;
   assert.ok(weight<350_000,`initial uncompressed assets ${weight} B exceed 350 KB budget`);
 });
