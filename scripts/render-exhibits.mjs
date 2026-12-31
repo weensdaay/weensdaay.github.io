@@ -28,7 +28,7 @@ function controls(items,en,label){
 
 export function renderExhibits(en){
  const t=(ru,eng)=>en?eng:ru;
- const local=(url)=>url+(en?'?lang=en':'');
+ const local=(url)=>en?url.replace(tripBase,tripBase+'en/'):url;
  return `<div class="product-showcase">
   <article class="product-card product-continuum reveal" id="continuum"><header class="continuum-heading"><div class="continuum-name"><img src="/assets/continuum-film/icon.png" width="48" height="48" alt="" loading="lazy"><h3><a data-track="project-continuum" href="${en?'/en':''}/continuum/">Continuum</a></h3></div><span class="product-status">${t('Бесплатная бета','Free beta')}</span></header>
    <p class="intro-line">${t('Планируйте неделю, отмечайте прогресс и находите записи в круговом календаре.','Plan your week, track progress and revisit journal entries on a circular calendar.')}</p>

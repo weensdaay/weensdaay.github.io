@@ -111,7 +111,12 @@ test('secondary exhibits link real routes and expose all five helmet photographs
   for(const route of ['','en']){
     const page=await fs.readFile(path.join(docs,route,'index.html'),'utf8');
     assert.doesNotMatch(page,/class="product-window-bar"/);
-    for(const match of page.matchAll(/href="(\/bali-trips\/preview\/routes\/[^"?]+\/)(?:\?lang=en)?"/g))await fs.access(path.join(docs,match[1],'index.html'));
+    const trips=[...page.matchAll(/href="(\/bali-trips\/preview\/(?:en\/)?routes\/[^"?]+\/)"/g)];
+    assert.equal(trips.length,3);
+    for(const [,href] of trips){
+      assert.equal(href.includes('/preview/en/'),route==='en');
+      await fs.access(path.join(docs,href,'index.html'));
+    }
     for(const id of ['profile','reverse-profile','crown','bike'])assert.ok(page.includes('/assets/products/hundred-'+id+'.webp'),id);
     assert.ok(page.includes('/assets/helmet.webp'));
     assert.match(page,/data-track="project-continuum"/);assert.match(page,/data-track="project-bali"/);
@@ -159,7 +164,7 @@ test('Pages hostname, sitemap discovery and canonical URLs agree across the publ
       const page=await read(url.pathname+'index.html');
       const canonical=/rel="canonical" href="([^"]+)"/.exec(page)?.[1];
       assert.equal(canonical,['/bali-trips/','/en/bali-trips/'].includes(url.pathname)
-        ? config.origin+'/bali-trips/preview/' : loc);
+        ? config.origin+'/bali-trips/preview/'+(url.pathname.startsWith('/en/')?'en/':'') : loc);
       assert.ok(!page.includes('https://weensdaay.github.io/'),loc);
     }
   }
